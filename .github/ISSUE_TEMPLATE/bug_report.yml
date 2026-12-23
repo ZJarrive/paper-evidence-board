@@ -1,0 +1,25 @@
+name: 报告问题 / Bug report
+description: 提供复现步骤和环境，帮助维护者定位问题。 Include steps and environment.
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 请使用可公开的最小示例，隐去个人信息。 Use a minimal example without private data.
+      placeholder: 导入包含两个 DOI 的 .bib 文件，再按标题搜索。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果 / Expected and actual behavior
+      description: 可以附上错误信息或截图。 Include any error messages or screenshots.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境 / Environment
+      placeholder: Browser version, OS, desktop or mobile
+    validations:
+      required: true
