@@ -1,0 +1,279 @@
+/* Search, literature review and topic navigation. */
+#research .strategy {
+  gap: 8px 14px;
+}
+#research #query-mode {
+  flex: 0 1 168px;
+  font-size: 13px;
+  background: #edf6f0;
+  border-color: #cbded4;
+  font-weight: 600;
+}
+.strategy .help {
+  flex: 1 1 210px;
+}
+#research .strategy button {
+  padding: 0;
+  font-weight: 600;
+}
+#research .graph-views {
+  gap: 4px;
+  display: inline-flex;
+  justify-self: start;
+  background: #e6ede6;
+  border-radius: 11px;
+  padding: 4px;
+}
+#research .graph-views .secondary {
+  background: transparent;
+  border-color: transparent;
+}
+#research .graph-views button {
+  min-height: 36px;
+  padding: 7px 17px;
+}
+.review-layout {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(275px, 0.85fr) minmax(0, 1.35fr);
+  align-items: start;
+}
+.review-layout .research-row,
+.topic-area + .research-panel .research-row {
+  justify-content: space-between;
+}
+.review-layout .research-panel:first-child {
+  gap: 8px;
+}
+.review-list,
+.review-entry,
+.review-draft {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.review-list {
+  max-height: 70vh;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0 4px;
+}
+.review-entry {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding: 15px 0 5px;
+  gap: 7px;
+}
+.review-entry .hit-location {
+  margin: 0;
+}
+.review-label {
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.review-label input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  align-self: center;
+}
+.review-quote {
+  background: #f3f7f4;
+  border-left: 3px solid #9fc4b6;
+  font-size: 13px;
+  line-height: 1.85;
+  max-height: 200px;
+  overflow: auto;
+  padding: 10px 12px;
+  color: #385b57;
+}
+.review-output {
+  padding: 24px 26px;
+}
+.review-draft {
+  gap: 13px;
+  line-height: 1.85;
+  font-size: 15px;
+}
+#research .review-draft h2 {
+  font-size: 21px;
+  line-height: 1.5;
+}
+.review-draft h3 {
+  font-size: 15px;
+  margin: 3px 0 0;
+  color: var(--ink);
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+#research .jump-review {
+  display: inline-block;
+  background: #e0f1e8;
+  color: #145950;
+  border: 1px solid #badacf;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0 0 0 6px;
+  font-size: 12px;
+}
+#research .jump-review:hover {
+  background: #cbe7d8;
+}
+.review-quote mark {
+  background: #f9e5ad;
+}
+.review-draft .research-row {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.review-draft .review {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #fff4df;
+}
+#research .review-draft summary {
+  font-size: 13px;
+}
+#research #review-topic {
+  font-size: 16px;
+  flex: 1 1 260px;
+}
+.topic-grid {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.05fr) minmax(0, 1fr);
+  column-gap: clamp(35px, 6vw, 102px);
+  align-items: center;
+  padding: 16px 6px;
+}
+.topic-grid svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: #77a99d;
+  stroke-width: 1.7;
+  fill: none;
+}
+.topic-grid button,
+.topic-center {
+  line-height: 1.55;
+  border-radius: 10px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: center;
+  padding: 13px 14px;
+  min-height: 48px;
+}
+.topic-center {
+  font-size: 18px;
+  color: #fbf9eb;
+  background: var(--ink);
+  padding-block: 22px;
+}
+.topic-papers,
+.topic-pairs {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.topic-paper {
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #a5c8bb;
+}
+.topic-paper small {
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.topic-paper[aria-pressed="true"],
+.topic-paper:hover {
+  background: #e3f1e9;
+  border-color: #337469;
+}
+.topic-link {
+  color: #795321;
+  background: #fff6e1;
+  border: 1px solid #e4cb9b;
+}
+.topic-link:hover {
+  background: #f6e3b7;
+}
+.topic-area {
+  background-color: white;
+  background-image: radial-gradient(#e1eae7 0.9px, transparent 1px);
+  background-size: 17px 17px;
+}
+@media (max-width: 1030px) {
+  .review-layout {
+    grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.25fr);
+    gap: 12px;
+  }
+  .review-output {
+    padding: 17px;
+  }
+}
+@media (max-width: 850px) {
+  .review-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-list {
+    max-height: 380px;
+  }
+  #research .graph-views button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 590px) {
+  .research-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 8px;
+  }
+  .research-nav button {
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .topic-grid {
+    padding: 6px 0;
+    column-gap: 18px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  }
+  #research .topic-grid button,
+  .topic-center {
+    font-size: 12px;
+    padding: 10px 5px;
+  }
+  #research .strategy .help {
+    flex: 1 0 100%;
+    order: 3;
+  }
+  #research #query-mode {
+    flex: 1 1 130px;
+  }
+  .review-draft {
+    font-size: 14px;
+  }
+  #research .review-draft h2 {
+    font-size: 18px;
+  }
+  #research .jump-review {
+    padding: 8px;
+    min-height: 38px;
+  }
+  #research #review-export {
+    font-size: 12px;
+    padding: 7px;
+  }
+}

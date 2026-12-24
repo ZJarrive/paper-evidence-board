@@ -7,9 +7,14 @@ import { synthesis } from "./synthesis.js";
 import { exampleQuestion } from "./examples.js";
 import { compact } from "./evidence.js";
 import { readDocument } from "./index-store.js";
+import { maxWindows } from "./ranking.js";
 
 function markMatches(text, matched) {
   const node = make("p", undefined, "hit-text");
+  if (!matched.length) {
+    node.textContent = text;
+    return node;
+  }
   const patterns = matched.sort((a, b) => b.length - a.length);
   // Tokens are strictly letters and numbers. Keep the original source in the DOM.
   const regex = new RegExp("(?=(" + patterns.join("|") + "))", "giu");
@@ -87,6 +92,11 @@ function hitCard(hit, paper, index) {
     "hit-location",
   );
   const passage = markMatches(hit.text, hit.matched);
+  const rank = [];
+  if (hit.keywordRank) rank.push(t("关键词 #", "Keyword #") + hit.keywordRank);
+  if (hit.cosine !== undefined)
+    rank.push(t("余弦相似度 ", "Cosine ") + hit.cosine.toFixed(3));
+  if (rank.length) location.textContent += " · " + rank.join(" · ");
   label.append(title, location, passage);
   element.append(label);
   if (
@@ -165,20 +175,69 @@ export function knowledge(ctx) {
     "help",
   );
   const box = panel(form, description);
+  const strategy = select(
+    t("检索方式", "Search method"),
+    "query-mode",
+    [
+      ["keyword", t("关键词 · BM25", "Keyword · BM25")],
+      ["hybrid", t("混合检索", "Hybrid")],
+      ["semantic", t("语义检索", "Semantic")],
+    ],
+    state.strategy || "keyword",
+  );
+  const info = make("span", "", "help");
+  function describe() {
+    info.textContent =
+      strategy.value === "keyword"
+        ? t(
+            "按字词匹配，可切换到混合或语义检索。",
+            "Match keywords or switch to hybrid or semantic search.",
+          )
+        : t(
+            "BGE 中文模型 · 首次加载约 39 MB，本机计算。相似度仅用于查找原文。",
+            "Chinese-optimized BGE · ~39 MB on first use. Local similarity is a search hint.",
+          );
+  }
+  describe();
+  const toolbar = row(strategy, info);
+  toolbar.classList.add("strategy");
+  if (demo && language === "zh")
+    toolbar.append(
+      button(
+        "试搜「一周后正确率」",
+        () => {
+          question.value = "一周后正确率";
+          strategy.value = "hybrid";
+          strategy.onchange();
+          run();
+        },
+        "text-action",
+        "semantic-example",
+      ),
+    );
+  box.insertBefore(toolbar, description);
   box.classList.add("query-panel");
   const message = status();
   message.id = "query-status";
   const results = make("div", undefined, "search-results");
   body.append(box, message, results);
   let worker, session;
-  function clear() {
-    worker?.terminate();
+  function clear(reset = false) {
+    if (reset || submit.disabled) {
+      worker?.terminate();
+      worker = null;
+    }
     session?.abort();
     results.replaceChildren();
     message.textContent = "";
     submit.disabled = false;
   }
-  if (!demo) box.append(indexPanel(papers, signal, clear));
+  if (!demo) box.append(indexPanel(papers, signal, () => clear(true)));
+  strategy.onchange = () => {
+    state.strategy = strategy.value;
+    describe();
+    clear(strategy.value === "keyword");
+  };
   function run() {
     clear();
     const query = question.value.trim();
@@ -212,18 +271,62 @@ export function knowledge(ctx) {
       );
     };
     try {
-      worker = new Worker(new URL("./search-worker.js", import.meta.url), {
+      worker ??= new Worker(new URL("./search-worker.js", import.meta.url), {
         type: "module",
       });
       worker.onerror = error;
       worker.onmessage = ({ data }) => {
         if (options.signal.aborted) return;
-        worker.terminate();
+        if (data.loading) {
+          message.textContent = t(
+            "正在加载本机向量模型…",
+            "Loading the local encoder…",
+          );
+          return;
+        }
+        if (data.current) {
+          message.textContent =
+            t("正在计算语义向量 ", "Encoding passages ") +
+            data.current +
+            " / " +
+            data.total;
+          return;
+        }
         submit.disabled = false;
         if (data.error) return error();
-        const warning = data.unavailable
-          ? t("本机 PDF 索引不可用。", "PDF indexes unavailable. ")
-          : "";
+        const fallback =
+          data.fallback === "size"
+            ? t(
+                "超过 " +
+                  maxWindows +
+                  " 个片段，已使用关键词。可按标签缩小范围。",
+                "Over " +
+                  maxWindows +
+                  " passages. Using keywords. Narrow by tag. ",
+              )
+            : data.fallback
+              ? t(
+                  "向量模型不可用，已使用关键词。",
+                  "Encoder unavailable. Using keywords. ",
+                )
+              : "";
+        const warning =
+          fallback +
+          (data.reranked
+            ? t(
+                "库内片段超过 " +
+                  maxWindows +
+                  "，已对 " +
+                  data.reranked +
+                  " 个关键词候选做混合排序。",
+                "Large collection. Hybrid ranking used " +
+                  data.reranked +
+                  " keyword candidates. ",
+              )
+            : "") +
+          (data.unavailable
+            ? t("本机 PDF 索引不可用。", "PDF indexes unavailable. ")
+            : "");
         if (!data.hits.length) {
           message.textContent =
             warning +
@@ -251,7 +354,12 @@ export function knowledge(ctx) {
         list.append(...hits.map((h) => h.element));
         results.append(list, synthesis(options, query, hits));
       };
-      worker.postMessage({ question: query, papers: sources, demo });
+      worker.postMessage({
+        question: query,
+        papers: sources,
+        demo,
+        mode: strategy.value,
+      });
     } catch {
       error();
     }

@@ -20,6 +20,10 @@ Use the fictional sample for screenshots. Do not submit personal libraries, priv
 
 Report retrieval issues with a fictional query and the expected and actual sources. For changes to comparison, indexing, citations or synthesis, extend the research tests with edge cases such as a quotation attached to the wrong ID. Check pages at 390, 1280 and 1672 pixels wide. Run tests without live model keys.
 
+向量检索、综述和主题图谱的回归测试见 [workspace.test.js](tests/workspace.test.js) 与 [workspace.spec.js](tests/workspace.spec.js)。首次从源码运行需要访问 Hugging Face 获取固定版本模型。请用三篇虚构论文检查「一周后正确率」能否找到第 7 天的原文，记录检索方式、预期结果、实际来源和设备环境。请勿将模拟结果当作用户反馈。
+
+When changing vector ranking or reviews, update the workspace tests. The initial build downloads pinned assets from Hugging Face. Verify the actual browser encoder and the offline keyword fallback. Keep production keys and personal libraries out of tests.
+
 ## 版本发布 / Releases
 
 GitHub Pages 以 GitHub Actions 为发布源。主分支通过测试后只上传 `dist/`。新增网页依赖时更新 [build.js](build.js) 的文件列表和相应许可证。

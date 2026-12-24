@@ -1,5 +1,12 @@
 # 更新记录 / Changelog
 
+## v0.4.0
+
+- [混合检索](https://zjarrive.github.io/paper-evidence-board/?demo=1)结合关键词和本机 BGE 向量。试搜「一周后正确率」，定位写着「第 7 天」的原文。初次向量检索加载约 39 MB，默认关键词无需加载模型。
+- [文献综述](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=review)支持 2–5 篇文献、本机原句抽取、可选模型综合分析、逐段核对与 Markdown 导出。引文命中后请自行复核结论。
+- [主题图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=topics)支持从主题查看文献、原文和相关标签，区分标签共现与引用关系。
+- Download the prebuilt ZIP, extract it and run `node server.js` with Node.js 24. It includes the local search model and PDF reader. See the [English guide](https://github.com/ZJarrive/paper-evidence-board/tree/v0.4.0#english). Back up your cards as v1 JSON before switching browsers or sites.
+
 ## v0.3.0
 
 - [打开三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1)，在本机检索原文、查看预写练习并跳转到每条引文。可选 PDF 页文本索引，个人笔记和草稿不参与检索。

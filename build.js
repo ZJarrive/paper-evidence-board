@@ -1,5 +1,6 @@
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { buildModel } from "./model-assets.js";
 
 // Publish an allowlist only. Secrets, local API code and tests stay out of Pages.
 const output = join(import.meta.dirname, "dist");
@@ -27,12 +28,19 @@ for (const file of [
   "knowledge.js",
   "citations.js",
   "examples.js",
+  "embedding.js",
+  "ranking.js",
+  "review.js",
+  "review-data.js",
+  "topics.js",
+  "workspace.css",
   "icon.svg",
   "sample.pdf",
   "LICENSE",
 ]) {
   await cp(file, join(output, file));
 }
+await buildModel(output);
 for (const path of [
   "build/pdf.min.mjs",
   "build/pdf.worker.min.mjs",

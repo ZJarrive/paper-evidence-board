@@ -14,7 +14,9 @@ def package():
     runtime = {k: manifest[k] for k in ("name", "version", "private", "type", "license")}
     runtime["scripts"] = {"start": "node server.js"}
     public = Path("dist")
-    for required in ["index.html", "app.js", "search-worker.js", "pdfjs/LICENSE"]:
+    for required in ["index.html", "app.js", "search-worker.js", "pdfjs/LICENSE",
+                     "model/model_quantized.onnx", "model/ort-wasm-simd-threaded.wasm",
+                     "model/notices/FlagEmbedding.txt"]:
         if not (public / required).is_file():
             raise SystemExit("Run npm run build before packaging.")
 

@@ -1,9 +1,20 @@
 import { readDocument, indexedIds } from "./index-store.js";
-import { createSearch } from "./retrieval.js";
-
-self.onmessage = async ({ data: { question, papers, demo } }) => {
+import { createSearch, diverse } from "./retrieval.js";
+import { maxWindows, vectorHits } from "./ranking.js";
+let encode;
+self.onmessage = async ({
+  data: { question, papers, demo, mode = "keyword" },
+}) => {
   try {
-    const search = createSearch(question);
+    const parts = [];
+    const search = createSearch(
+      question,
+      mode === "keyword"
+        ? null
+        : (p) => {
+            if (parts.length <= maxWindows) parts.push(p);
+          },
+    );
     let unavailable = false;
     const ids = new Set(
       demo
@@ -13,7 +24,6 @@ self.onmessage = async ({ data: { question, papers, demo } }) => {
             return [];
           }),
     );
-    // Scan a single PDF at a time. Preserve excerpt search even if an index is unreadable.
     for (const paper of papers) {
       let doc;
       if (ids.has(paper.indexKey)) {
@@ -26,7 +36,34 @@ self.onmessage = async ({ data: { question, papers, demo } }) => {
       }
       search.add(paper, doc);
     }
-    self.postMessage({ ...search.result(), unavailable });
+    const lexical = search.lexical();
+    const result = search.result(10, lexical);
+    const large = parts.length > maxWindows;
+    if (large && (mode !== "hybrid" || !lexical.length)) {
+      result.fallback = "size";
+    } else if (parts.length) {
+      try {
+        if (!encode) {
+          self.postMessage({ loading: true });
+          encode = await (await import("./embedding.js")).encoder();
+        }
+        const candidates = large ? diverse(lexical, maxWindows) : parts;
+        result.hits = await vectorHits(
+          mode,
+          question,
+          candidates,
+          mode === "hybrid" ? (large ? candidates : lexical) : [],
+          encode,
+          (current, total) => self.postMessage({ current, total }),
+        );
+        if (large) result.reranked = candidates.length;
+        result.empty = false;
+      } catch {
+        encode = null;
+        result.fallback = "model";
+      }
+    }
+    self.postMessage({ ...result, unavailable });
   } catch {
     self.postMessage({ error: true });
   }

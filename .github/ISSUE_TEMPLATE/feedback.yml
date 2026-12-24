@@ -13,6 +13,9 @@ body:
       options:
         - PDF 阅读与摘录 / PDF excerpts
         - 论文检索与本机索引 / Search and PDF indexing
+        - 语义与混合检索 / Semantic and hybrid ranking
+        - 文献综述与逐段核对 / Literature review
+        - 主题关联与证据 / Topic network
         - 跨论文问答与证据核对 / Multi-paper answers
         - 论文对比与导出 / Paper comparison
         - 引用图谱与 DOI 匹配 / Citation map and DOI matches
@@ -22,6 +25,14 @@ body:
         - 其他 / Other
     validations:
       required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: 这次任务完成了吗？ / How far did you get?
+      options:
+        - 已完成 / Completed
+        - 部分完成 / Partly completed
+        - 遇到阻碍 / Blocked
   - type: textarea
     id: experience
     attributes:

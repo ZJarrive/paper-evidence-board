@@ -4,9 +4,28 @@
 
 把论文里的每一条判断连回原句和页码。直接在浏览器中打开 PDF，收集多段摘录，比较模型回答和原文，再决定哪些内容进入笔记。无需注册。点击 **English** 切换界面。
 
-[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.3.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.3.0/paper-evidence-board-v0.3.0.zip)
+[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.4.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.4.0/paper-evidence-board-v0.4.0.zip)
 
-![样例库在本机检索出三篇论文的延迟测验原文](docs/research-zh.png)
+## 从检索到综述
+
+[试用本机向量检索](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看综述](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=review) · [探索主题图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=topics)
+
+1. 在样例库点击 **试搜「一周后正确率」**。第 4 页原文写的是「第 7 天」和「平均答对 8 题」。切换关键词和混合检索，对照这两种表述的召回结果。相似度用于排序，无法判定事实真伪。
+2. 打开 **文献综述**，或在检索结果中勾选来自不同论文的 2–5 段原文后点 **用所选原文写综述**。本机模式会根据主题词和多篇文献共享的词选取原句。选中 S1、S2 等编号即可定位出处。时间提示只识别「第 N 天」和英文「day N」，请检查上下文。
+3. 需要分析共识与差异时，展开 **使用其他模型生成综述**，或在配置了模型的本机版点击发送。只发送主题、所选片段及编号、语言和固定指令。系统检查每段引文、全部来源覆盖和跨篇引用。未通过检查的模型草稿不可导出。核实研究条件、数字与推断后再使用 Markdown 草稿。
+4. 打开 **知识图谱 → 主题关联**，选择「记忆」、点击论文查看摘录，或选择「词汇」查看共同标注的两篇论文。点击 **对比该主题论文** 进入对比表。标签连线仅表示同卡共现。直接引用需在引用关系页确认。
+
+![本机抽取的综述草稿、出处与待核对时间](docs/review-zh.png)
+
+### 检索方式与边界
+
+| 方式 | 检索范围 |
+| --- | --- |
+| 关键词 | 默认 BM25。无需加载向量模型，适合术语和编号。 |
+| 语义 | 在浏览器内用中文 BGE 模型提取 512 维向量。对不超过 160 段原文计算余弦相似度，保留分值至少 0.50 的候选。超过范围会提示并退回关键词，可用标签缩小范围。 |
+| 混合 | 采用倒数排名融合（RRF，常数 60）。小文献库分别检索关键词和语义。超过 160 段时，从关键词命中中优先选取不同文献的最多 160 段，再做混合排序。 |
+
+选择向量检索后，首次使用从本站加载约 39 MB 的模型、分词器和运行库。本机 ZIP 已包含这些资源。计算在 Web Worker 中完成，查询和原文不发给模型托管站点。向量只在当前检索工作区暂存。浏览器缺少相关 WebAssembly 支持或资源加载失败时会显示降级提示。模型主要适合中文，英文和跨语言查询建议同时尝试关键词。
 
 ## 用三篇论文核对一个问题
 
@@ -14,7 +33,7 @@
 
 1. **检索问答** 会先列出三段原文。选 **查看核对示例** 阅读预写的练习答案。点击来源编号，跳回高亮的原句。修改问题、标签或所选片段会清空旧回答。
 2. **论文对比** 可以并排查看 2–4 篇文献，区分研究问题、方法、发现、局限、原文和个人笔记，导出 Markdown 表格。使用个人文献时可点 **编辑要点** 补充缺项。
-3. **引用图谱** 以一篇论文为中心，箭头指向被引文献。点击相邻论文切换视角。个人文献库中可手动标注编号或页码，也可通过 Crossref 查找 DOI 匹配，逐条确认后保存。
+3. **知识图谱 → 引用关系** 以一篇论文为中心，箭头指向被引文献。点击相邻论文切换视角。个人文献库中可手动标注编号或页码，也可通过 Crossref 查找 DOI 匹配，逐条确认后保存。
 
 **核对练习**　前两篇词汇测验分别在第 7 天和第 30 天进行。第三篇只给出概念迁移测验的分数，满分也不同。一次模型联调将三篇概括成三个不同时间点。三处引文都能找到，第三个时间点却没有出处。检查结论和局限时，逐项回看时间、分母、任务和人群。
 
@@ -102,6 +121,8 @@
 
 ## 本地运行与测试 / Run and test
 
+从源码首次构建会下载固定版本的 [BGE 中文小模型](https://huggingface.co/BAAI/bge-small-zh-v1.5)的 [ONNX 转换文件](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781)。构建脚本校验 SHA-256 后缓存到 `.model-cache/`。运行依赖和声明见[第三方组件](third-party/README.md)。如无法下载模型，可直接使用预构建 ZIP。
+
 使用 Node.js 24。下载上方的预构建 ZIP 后，解压并在含有 `server.js` 的目录运行 `node server.js`。如需从源码运行，在仓库根目录执行以下命令。打开 [http://127.0.0.1:4180/](http://127.0.0.1:4180/)。在线版和本机版的浏览器存储相互独立，可通过 JSON 备份迁移。
 
 ```sh
@@ -131,11 +152,19 @@ npm run build
 
 Open the [live library](https://zjarrive.github.io/paper-evidence-board/) and choose **English**. Your existing cards, quotations and reading states stay intact.
 
-[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the prebuilt ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.3.0/paper-evidence-board-v0.3.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
+Try **[Literature review](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=review)** to select one passage per paper from 2–5 papers. Local extraction picks sentences by query relevance and overlap. Use a manual prompt or a configured provider for synthesis. Each paragraph must cite exact text, every selected source must be covered, and at least one paragraph must cite multiple papers. Check timing, units, and reasoning yourself before using the Markdown draft.
 
-- **Search & ask** ranks excerpts and optional PDF page text in a Web Worker using BM25. Notes and drafts stay outside retrieval. Confirm 1–5 passages and check a model response, or try **See a worked example** with no model call. Select a source ID to locate the exact quotation. The third sample reports a transfer score without a delay interval. Check any claims about timing even if every quotation matches.
+Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=topics)** to follow shared tags, inspect the evidence and compare related papers. Co-occurrence is independent of citations.
+
+![Following a shared topic to papers and related tags](docs/topics-en.png)
+
+**Search modes** include default BM25, on-device BGE semantic search and reciprocal rank fusion. The first vector search loads about 39 MB from the app’s host. The model is optimized for Chinese. Semantic ranking uses a cosine floor of 0.50. Above 160 passages, semantic-only mode falls back to keywords and hybrid mode reranks up to 160 keyword candidates. Filter by tag to narrow the search. No remote inference is needed for search.
+
+[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the prebuilt ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.4.0/paper-evidence-board-v0.4.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
+
+- **Search & ask** ranks excerpts and optional PDF page text in a Web Worker. Notes and drafts stay outside retrieval. Confirm 1–5 passages and check a model response, or try **See a worked example** with no model call. Select a source ID to locate the exact quotation. The third sample reports a transfer score without a delay interval. Check any claims about timing even if every quotation matches.
 - **Compare** puts 2–4 papers side by side with separate rows for methods, findings, limitations, quotations and notes. Export the table in Markdown.
-- **Citations** displays a paper’s direct incoming and outgoing links. Record a link manually or request Crossref metadata for the focus DOI, review local matches and confirm them individually. The graph marks changed DOI pairs for review.
+- **Graphs → Citations** displays a paper’s direct incoming and outgoing links. Record a link manually or request Crossref metadata for the focus DOI, review local matches and confirm them individually. The graph marks changed DOI pairs for review.
 - **Local PDF indexes** retain text in this browser only, up to 50 MB, 500 pages and 1.5 million characters per PDF. Rebuild them after restoring JSON backups. Changing a DOI or deleting a card clears its index.
 
 ![Sample citation map showing the focus paper and its direct neighbors](docs/map-en.png)

@@ -15,8 +15,26 @@ import {
 } from "./research-ui.js";
 import { knowledge } from "./knowledge.js";
 import { citations } from "./citations.js";
+import { review } from "./review.js";
+import { topics } from "./topics.js";
 
 const views = {
+  review: [
+    "LITERATURE REVIEW",
+    ["文献综述", "Literature review"],
+    [
+      "选择 2–5 篇文献，生成带逐段出处的综述草稿。",
+      "Select 2–5 papers for a draft with traceable passages.",
+    ],
+  ],
+  topics: [
+    "TOPIC NETWORK",
+    ["主题图谱", "Topic network"],
+    [
+      "沿着标签查找共同主题。连线表示同一篇文献上的标签，引用关系单独显示。",
+      "Explore shared tags. Links reflect the tags on each paper. Citations have a separate view.",
+    ],
+  ],
   search: [
     "EVIDENCE SEARCH",
     ["论文知识库", "Search & ask"],
@@ -92,8 +110,9 @@ export function initResearch(api) {
       el("import").parentElement.hidden =
         demo;
     for (const b of choices) {
-      b.classList.toggle("active", mode === b.dataset.mode);
-      b.setAttribute("aria-pressed", String(mode === b.dataset.mode));
+      const active = (mode === "topics" ? "map" : mode) === b.dataset.mode;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
     }
     if (!mode) return;
     for (const b of document.querySelectorAll(".nav")) {
@@ -135,8 +154,29 @@ export function initResearch(api) {
       state: states[Number(demo)],
       signal: controller.signal,
       refresh,
+      navigate,
     };
-    ({ search: knowledge, map: citations, compare })[mode](context);
+    if (mode === "map" || mode === "topics") {
+      const group = row();
+      group.classList.add("graph-views");
+      for (const [key, label] of [
+        ["map", t("引用关系", "Citations")],
+        ["topics", t("主题关联", "Topics")],
+      ]) {
+        const option = button(
+          label,
+          () => navigate(key),
+          key === mode ? "primary" : "secondary",
+          "show-" + key,
+        );
+        option.setAttribute("aria-pressed", String(key === mode));
+        group.append(option);
+      }
+      body.append(group);
+    }
+    ({ search: knowledge, map: citations, compare, review, topics })[mode](
+      context,
+    );
   }
   for (const b of choices)
     b.addEventListener("click", () => navigate(b.dataset.mode));

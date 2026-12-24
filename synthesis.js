@@ -68,7 +68,11 @@ function draftMarkdown(question, result, sources, demo) {
   );
   return lines.join("\n");
 }
-export function synthesis({ signal, download, demo }, question, hits) {
+export function synthesis(
+  { signal, download, demo, navigate, state },
+  question,
+  hits,
+) {
   const count = make("span", "", "source-count");
   const title = row(make("h2", t("证据问答", "Ask with evidence")), count);
   const message = status();
@@ -148,7 +152,32 @@ export function synthesis({ signal, download, demo }, question, hits) {
   );
   const output = make("div", "", "synthesis-result");
   output.id = "synthesis-result";
-  const box = panel(title, info, send, example, manual, message, output);
+  const writeReview = button(
+    t("用所选原文写综述", "Review selected papers"),
+    () => {
+      state.fromSearch = {
+        question,
+        sources: selected.map(({ paper, text, locator }) => ({
+          paperId: paper.id,
+          text,
+          locator,
+        })),
+      };
+      navigate("review");
+    },
+    "secondary",
+    "to-review",
+  );
+  const box = panel(
+    title,
+    info,
+    send,
+    example,
+    writeReview,
+    manual,
+    message,
+    output,
+  );
   box.classList.add("answer-box");
   manual.append(
     make("summary", t("手动提问与核对", "Manual prompt and verification")),
@@ -178,6 +207,9 @@ export function synthesis({ signal, download, demo }, question, hits) {
   }
   function update() {
     selected = hits.filter((h) => h.check.checked);
+    writeReview.hidden =
+      selected.length < 2 ||
+      new Set(selected.map((h) => h.paper.id)).size !== selected.length;
     for (const h of hits)
       h.check.disabled = !h.check.checked && selected.length >= 5;
     count.textContent = t("已选 ", "Selected ") + selected.length + " / 5";

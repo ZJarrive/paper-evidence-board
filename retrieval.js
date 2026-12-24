@@ -64,15 +64,16 @@ function* sourceChunks(paper, doc) {
 }
 
 // BM25 for the query vocabulary only. No title/notes can create a match.
-export function createSearch(question) {
+export function createSearch(question, collect) {
   const query = new Set(terms(question));
   const df = new Map(),
     matches = [];
   let count = 0,
     total = 0;
   function add(paper, document) {
-    if (!query.size) return;
+    if (!query.size && !collect) return;
     for (const part of sourceChunks(paper, document)) {
+      collect?.(part);
       const words = terms(part.text);
       if (!words.length) continue;
       count++;
@@ -87,8 +88,8 @@ export function createSearch(question) {
       matches.push({ part, frequencies, length: words.length });
     }
   }
-  function result(limit = 10) {
-    if (!count) return { hits: [], count, empty: !query.size };
+  function lexical() {
+    if (!count) return [];
     const average = total / count;
     const scored = matches
       .map(({ part, frequencies, length }) => {
@@ -103,21 +104,27 @@ export function createSearch(question) {
         return { ...part, score, matched: [...frequencies.keys()] };
       })
       .sort((a, b) => b.score - a.score);
-    // Surface the best passage per paper first, then the remaining matches.
-    const seen = new Set(),
-      first = [],
-      rest = [];
-    for (const item of scored) {
-      (seen.has(item.paperId) ? rest : first).push(item);
-      seen.add(item.paperId);
-    }
-    const hits = first
-      .concat(rest)
-      .slice(0, limit)
-      .map((hit, i) => ({ ...hit, id: "S" + (i + 1) }));
-    return { hits, count, empty: false };
+    return scored;
   }
-  return { add, result };
+  function result(limit = 10, ranked = lexical()) {
+    return { hits: diverse(ranked, limit), count, empty: !query.size };
+  }
+  return { add, result, lexical };
+}
+export function diverse(scored, limit = 10) {
+  // Surface the best passage per paper first, then the remaining matches.
+  const seen = new Set(),
+    first = [],
+    rest = [];
+  for (const item of scored) {
+    (seen.has(item.paperId) ? rest : first).push(item);
+    seen.add(item.paperId);
+  }
+  const hits = first
+    .concat(rest)
+    .slice(0, limit)
+    .map((hit, i) => ({ ...hit, id: "S" + (i + 1) }));
+  return hits;
 }
 export function retrieve(question, papers, documents = new Map(), limit = 10) {
   const search = createSearch(question);

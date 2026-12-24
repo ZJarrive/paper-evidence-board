@@ -9,6 +9,6 @@ export default defineConfig({
     command: "npm start",
     env: { PORT: "4181", PAPER_AI: "off" },
     url: baseURL,
-    timeout: 30000,
+    timeout: 320000,
   },
 });

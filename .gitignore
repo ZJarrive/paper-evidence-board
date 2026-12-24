@@ -7,3 +7,4 @@ dist/
 test-results/
 playwright-report/
 paper-evidence-board-v*.zip
+.model-cache/

@@ -15,6 +15,9 @@ const types = {
   ".css": "text/css",
   ".pdf": "application/pdf",
   ".wasm": "application/wasm",
+  ".json": "application/json",
+  ".onnx": "application/octet-stream",
+  ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
 };
 export function modelFor(env) {
