@@ -9,7 +9,7 @@ import {
   pruneReferences,
   changedDoi,
 } from "./research-data.js";
-import { removeDocument } from "./index-store.js";
+import { indexedIds, removeDocument } from "./index-store.js";
 import { initResearch } from "./research.js";
 import {
   getDoi,
@@ -72,7 +72,18 @@ function notify(message) {
 }
 let lastRead;
 function commit(next, message) {
-  next = pruneReferences(next, Date.now());
+  // A restored card can have the same public ID as a deleted card. Never let
+  // it reclaim a previous local index, even if navigation interrupted cleanup.
+  const prior = new Map(papers.map((p) => [p.id, p]));
+  next = pruneReferences(next, Date.now()).map((p) => {
+    const current = prior.get(p.id);
+    if (current === p) return p;
+    const indexKey =
+      current && getDoi(current.link) === getDoi(p.link)
+        ? current.indexKey
+        : uid();
+    return { ...p, indexKey };
+  });
   try {
     if (localStorage.getItem(KEY) !== lastRead) {
       throw new Error(
@@ -99,11 +110,10 @@ function commit(next, message) {
     else notify(warning);
     return false;
   }
-  const byId = new Map(next.map((p) => [p.id, p]));
+  const activeKeys = new Set(next.map((p) => p.indexKey));
   for (const p of papers) {
-    const updated = byId.get(p.id);
-    if (!updated || getDoi(p.link) !== getDoi(updated.link))
-      removeDocument(p.id).catch(() =>
+    if (!activeKeys.has(p.indexKey))
+      removeDocument(p.indexKey).catch(() =>
         notify(
           t(
             "索引清理失败，请在检索问答中检查。",
@@ -125,8 +135,19 @@ function read() {
     const raw = localStorage.getItem(KEY);
     const stored = JSON.parse(raw ?? "[]");
     if (!Array.isArray(stored)) throw new Error();
-    papers = pruneReferences(stored.map(normalize));
+    papers = pruneReferences(
+      stored.map((row) => {
+        const p = normalize(row);
+        // Older local libraries have no index key until the next card write.
+        p.indexKey = text(row.indexKey) || "legacy:" + p.id;
+        return p;
+      }),
+    );
     lastRead = raw;
+    if (raw !== null)
+      cleanDetachedIndexes().catch(() => {
+        /* IndexedDB is optional. */
+      });
   } catch {
     notify(
       t(
@@ -135,6 +156,12 @@ function read() {
       ),
     );
   }
+}
+async function cleanDetachedIndexes() {
+  const keys = await indexedIds();
+  if (localStorage.getItem(KEY) !== lastRead) return;
+  const active = new Set(papers.map((p) => p.indexKey));
+  await Promise.all(keys.filter((key) => !active.has(key)).map(removeDocument));
 }
 function action(label, callback, cls = "") {
   const b = make("button", label, cls);
@@ -489,7 +516,11 @@ el("demo").addEventListener("click", () => {
 el("backup").addEventListener("click", () =>
   download(
     "paper-evidence-board.json",
-    JSON.stringify({ version: 1, papers }, null, 2),
+    JSON.stringify(
+      { version: 1, papers: papers.map(({ indexKey, ...card }) => card) },
+      null,
+      2,
+    ),
     "application/json",
   ),
 );

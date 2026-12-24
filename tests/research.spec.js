@@ -136,7 +136,9 @@ test("indexes a real PDF locally, includes page locations, excludes text from ba
   await expect($(".page-text mark")).toContainText("averaged 8");
   await page.keyboard.press("Escape");
   await expect($(".source-context")).toHaveCount(0);
-  expect(await download(page, "#backup")).not.toContain("averaged 8");
+  const backup = await download(page, "#backup");
+  expect(backup).not.toContain("averaged 8");
+  expect(backup).not.toContain("indexKey");
   await $(".index-panel summary").click();
   await $("#index-remove").click();
   await expect($("#index-status")).toContainText("已清除");
@@ -328,13 +330,55 @@ test("deleting a card removes the local index even if the same backup is restore
   await expect(page.locator("#index-choose")).toBeEnabled();
   await page.locator("#index-file").setInputFiles("sample.pdf");
   await expect(page.locator("#index-status")).toContainText("索引已保存");
+  // Reproduce an interrupted cleanup deterministically, without delaying navigation.
+  const oldKey = await page.evaluate(() => {
+    const key = JSON.parse(localStorage.getItem("paper-evidence-board-v1"))[0]
+      .indexKey;
+    indexedDB.open = () => {
+      throw Error("Storage unavailable during deletion");
+    };
+    return key;
+  });
+  expect(oldKey).toBeTruthy();
   await page.click("#nav-all");
   page.once("dialog", (d) => d.accept());
   await page.locator(".card .danger").click();
   await expect(page.locator(".card")).toHaveCount(0);
-  await restore(page, data);
+  await restore(page, [{ ...data[0], indexKey: oldKey }]);
+  const restoredKey = await page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("paper-evidence-board-v1"))[0].indexKey,
+  );
+  expect(restoredKey).not.toBe(oldKey);
   await mode(page, "search");
   await query(page, "mean difference");
   await expect(page.locator(".hit")).toHaveCount(0);
   await expect(page.locator(".index-panel summary")).toContainText("0 / 1");
+  await expect
+    .poll(() =>
+      page.evaluate(async () => (await import("/index-store.js")).indexedIds()),
+    )
+    .toEqual([]);
+});
+
+test("long titles stay in the PDF and citation selectors at all supported widths", async ({
+  page,
+}) => {
+  await restore(page, [
+    papers[0],
+    { ...papers[1], title: "Multi-document retrieval ".repeat(24) },
+  ]);
+  for (const width of [390, 1280, 1672]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const name of ["search", "map"]) {
+      await mode(page, name);
+      if (name === "search") await page.locator(".index-panel summary").click();
+      await expect(
+        page.locator(name === "search" ? "#index-paper" : "#map-target"),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    }
+  }
 });

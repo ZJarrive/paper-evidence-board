@@ -47,7 +47,7 @@ async function openContext(hit, paper, trigger) {
   dialog.showModal();
   try {
     const raw = hit.indexed
-      ? (await readDocument(paper.id))?.pages[hit.sourceIndex]
+      ? (await readDocument(paper.indexKey))?.pages[hit.sourceIndex]
       : passages(paper)[hit.sourceIndex]?.quote;
     const source = compact(raw || "");
     const pos = source.indexOf(hit.text);
@@ -189,13 +189,16 @@ export function knowledge(ctx) {
     const cards = papers.filter(
       (p) => !filter.value || tagsOf(p).includes(filter.value),
     );
-    const sources = cards.map(({ id, quote, location, excerpts, link }) => ({
-      id,
-      quote,
-      location,
-      excerpts,
-      doi: getDoi(link),
-    }));
+    const sources = cards.map(
+      ({ id, indexKey, quote, location, excerpts, link }) => ({
+        id,
+        indexKey,
+        quote,
+        location,
+        excerpts,
+        doi: getDoi(link),
+      }),
+    );
     message.textContent = t("正在本机检索…", "Searching locally…");
     submit.disabled = true;
     session = new AbortController();

@@ -43,11 +43,12 @@ export function indexPanel(papers, signal, invalidate) {
   }
   async function describeIndex() {
     const id = picker.value;
+    const key = papers.find((p) => p.id === id)?.indexKey;
     meta.textContent = "";
-    remove.hidden = !keys.has(id);
+    remove.hidden = !keys.has(key);
     if (remove.hidden) return;
     try {
-      const doc = await readDocument(id);
+      const doc = await readDocument(key);
       if (doc && id === picker.value)
         meta.textContent =
           doc.name +
@@ -68,7 +69,7 @@ export function indexPanel(papers, signal, invalidate) {
     busy(true);
     try {
       keys = new Set(await indexedIds());
-      const count = papers.filter((p) => keys.has(p.id)).length;
+      const count = papers.filter((p) => keys.has(p.indexKey)).length;
       summary.textContent =
         t("管理本机 PDF 索引", "Local PDF indexes") +
         " · " +
@@ -87,7 +88,7 @@ export function indexPanel(papers, signal, invalidate) {
   async function change(pdf) {
     const paper = papers.find((p) => p.id === picker.value);
     if (!paper || signal.aborted || picker.disabled) return;
-    const id = paper.id;
+    const id = paper.indexKey;
     busy(true);
     feedback.textContent = t("处理中…", "Working…");
     try {

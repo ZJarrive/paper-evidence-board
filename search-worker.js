@@ -16,9 +16,9 @@ self.onmessage = async ({ data: { question, papers, demo } }) => {
     // Scan a single PDF at a time. Preserve excerpt search even if an index is unreadable.
     for (const paper of papers) {
       let doc;
-      if (ids.has(paper.id)) {
+      if (ids.has(paper.indexKey)) {
         try {
-          const stored = await readDocument(paper.id);
+          const stored = await readDocument(paper.indexKey);
           if (stored?.cardDoi === paper.doi) doc = stored;
         } catch {
           unavailable = true;

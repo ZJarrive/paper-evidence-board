@@ -130,8 +130,7 @@ main {
 }
 #research-body,
 .hits,
-.research-panel,
-#research details[open] {
+.research-panel {
   display: grid;
   gap: 16px;
 }
