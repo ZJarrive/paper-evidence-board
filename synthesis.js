@@ -168,12 +168,33 @@ export function synthesis(
     "secondary",
     "to-review",
   );
+  const toReport = button(
+    t("分析并生成阅读报告", "Analyze for report"),
+    () => {
+      state.reportSelection = {
+        question,
+        sources: selected.map(({ paper, text, locator }) => ({
+          paperId: paper.id,
+          text,
+          locator,
+        })),
+      };
+      navigate("report");
+    },
+    "secondary",
+    "search-report",
+  );
+  const reportHint = make("p", "", "help");
+  reportHint.id = "report-selection-hint";
+  toReport.setAttribute("aria-describedby", reportHint.id);
   const box = panel(
     title,
     info,
     send,
     example,
     writeReview,
+    toReport,
+    reportHint,
     manual,
     message,
     output,
@@ -207,9 +228,16 @@ export function synthesis(
   }
   function update() {
     selected = hits.filter((h) => h.check.checked);
-    writeReview.hidden =
-      selected.length < 2 ||
+    const duplicate =
       new Set(selected.map((h) => h.paper.id)).size !== selected.length;
+    toReport.disabled =
+      !selected.length || duplicate || selected.some((h) => h.text.length < 6);
+    reportHint.hidden = !selected.length || !toReport.disabled;
+    reportHint.textContent = t(
+      "阅读报告每篇只选一段，每段至少 6 个字符。",
+      "For a report select one passage per paper, at least six characters each.",
+    );
+    writeReview.hidden = selected.length < 2 || duplicate;
     for (const h of hits)
       h.check.disabled = !h.check.checked && selected.length >= 5;
     count.textContent = t("已选 ", "Selected ") + selected.length + " / 5";

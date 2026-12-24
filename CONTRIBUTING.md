@@ -24,6 +24,16 @@ Report retrieval issues with a fictional query and the expected and actual sourc
 
 When changing vector ranking or reviews, update the workspace tests. The initial build downloads pinned assets from Hugging Face. Verify the actual browser encoder and the offline keyword fallback. Keep production keys and personal libraries out of tests.
 
+## 论文阅读报告 / Reading reports
+
+打开[虚构报告](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report)，按默认选择复现。点 S3，确认概念迁移摘录没有给出测验间隔。查看 G1，核对回查步骤和验证方案是否对应。导出前勾选一项读者核对记录，检查 Markdown 和打印版 HTML 的出处、勾选项和待核对状态。反馈时说明所用模式、出错步骤、相关编号、预期与实际结果。请勿提交私人提示词、模型对话或真实报告。
+
+修改报告时，扩展[规则与接口测试](tests/report.test.js)和[浏览器测试](tests/report.spec.js)。用模拟响应覆盖引文错配、来源编号无效、方案与缺口编号不符、停止和手动继续。检查失败后不得自动发起下一次请求。更换摘录后，旧报告应无法导出。
+
+Use the [fictional report](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report) to reproduce issues. Inspect S3 for the missing delay and follow G1 to its proposed study. Compare citations and reader checks in both exports. Report the mode, step, relevant IDs, expected behavior and actual result. Keep private prompts and reports out of issues.
+
+Extend the report unit and browser tests using mocked replies. Cover mismatched quotations, unknown IDs, incorrect proposal links, stopping and explicit resumption. Confirm that failures prevent further requests and that changing evidence invalidates the old export.
+
 ## 版本发布 / Releases
 
 GitHub Pages 以 GitHub Actions 为发布源。主分支通过测试后只上传 `dist/`。新增网页依赖时更新 [build.js](build.js) 的文件列表和相应许可证。

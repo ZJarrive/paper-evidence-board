@@ -1,0 +1,138 @@
+#research #analysis-question {
+  flex: 1 1 265px;
+  font-size: 16px;
+}
+#analysis-status:empty {
+  display: none;
+}
+.report-manual-body,
+.report-foot,
+.report-item {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.report-manual-body textarea {
+  width: 100%;
+}
+#report-validate {
+  justify-self: start;
+}
+#report-output .source-count {
+  white-space: normal;
+}
+.report-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#research .report-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  background: #f3f7f4;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px;
+  color: var(--green);
+  text-align: left;
+  line-height: 1.45;
+  font-size: 14px;
+}
+#research .report-step span {
+  font-size: 12px;
+  font-weight: 400;
+}
+#research .report-step:hover:enabled {
+  border-color: var(--green);
+}
+#research .report-step[aria-pressed="true"] {
+  color: white;
+  background: #205d56;
+  border-color: #205d56;
+}
+#research .report-step:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+.scope-note,
+.report-foot .review {
+  border-radius: 7px;
+  color: #785016;
+  background: #fff4df;
+  padding: 8px 11px;
+  line-height: 1.65;
+  font-size: 13px;
+}
+.report-item,
+.report-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  line-height: 1.78;
+}
+#report-output .report-item .research-row {
+  justify-content: flex-start;
+  gap: 7px;
+}
+.report-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.report-item h3 {
+  margin: 0 auto 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.report-item p b {
+  color: var(--green);
+  margin-right: 9px;
+}
+.report-foot label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  cursor: pointer;
+}
+.report-foot input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  align-self: center;
+}
+.report-foot .review {
+  margin-right: auto;
+}
+@media (min-width: 851px) and (max-height: 780px) {
+  .rail {
+    gap: 12px;
+  }
+  .research-nav {
+    gap: 2px;
+    padding-top: 10px;
+  }
+  .research-nav button {
+    padding: 9px 12px;
+  }
+}
+@media (max-width: 590px) {
+  .research-nav button[data-mode="report"] {
+    grid-column: 1/-1;
+  }
+  #research .report-step {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+  .report-steps {
+    gap: 4px;
+  }
+  .report-foot .review {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .report-foot button {
+    flex: auto;
+  }
+}

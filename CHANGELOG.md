@@ -1,5 +1,13 @@
 # 更新记录 / Changelog
 
+## v0.5.0
+
+- 用[三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report)试读报告。点 S1、S2 核对测量时间，沿 G1 从研究缺口查到验证方案。每份报告可选 1–5 篇文献，每篇一段，也可从检索或综述带入所选原文。
+- 本机规则分析无需密钥。也可分步粘贴模型回答，或在配置了模型的本机版点击模型分析。同一模型按三个角色顺序处理，完整一轮最多 3 次请求，可能收费。后续请求包含前序分析。校验失败时停止，保留通过校验的步骤。
+- 三步完成后，可导出带原文出处与读者核对记录的 Markdown 和打印版 HTML。缺口限于所选摘录，需核对全文和相关工作后再判断创新性。
+- [Try a reading report](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report) to trace evidence, review open questions and design follow-up studies. Export Markdown or printable HTML. Local rules need no key. Optional direct analysis uses up to three potentially billable requests per run and includes prior steps. Check interpretations against the full papers.
+- Extract the prebuilt ZIP and run `node server.js` with Node.js 24. See the [English guide](https://github.com/ZJarrive/paper-evidence-board/tree/v0.5.0#english).
+
 ## v0.4.0
 
 - [混合检索](https://zjarrive.github.io/paper-evidence-board/?demo=1)结合关键词和本机 BGE 向量。试搜「一周后正确率」，定位写着「第 7 天」的原文。初次向量检索加载约 39 MB，默认关键词无需加载模型。

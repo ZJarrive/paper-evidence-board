@@ -14,9 +14,13 @@ node server.js
 
 进入[文献综述](http://127.0.0.1:4180/?demo=1&view=review)查看摘录与来源，或用[主题图谱](http://127.0.0.1:4180/?demo=1&view=topics)对照文献。向量模型已包含在发行包里，语义检索不需要 API 密钥。
 
+打开[论文阅读报告](http://127.0.0.1:4180/?demo=1&view=report)。在「证据与贡献」点 S1、S2 对照第 7 天和第 30 天的原文。在「研究缺口」看 G1 需要回查哪些测量条件，再到「创新方案」看 G1 的验证设计与反驳条件。缺口只针对所选摘录，请核对全文并检索相关工作。用自己的文献时选 1–5 篇，每篇一段。更新读者核对记录后，可导出 Markdown 或打印版 HTML。
+
+默认报告在本机按规则生成，不向模型发送内容。也可展开「分步使用其他模型」，自行提交每一步的提示词，再粘贴 JSON 回答进行核对。仅向可信服务提供有权分享的材料。
+
 本机版和在线版使用各自的浏览器存储。迁移资料时，在原页面导出 JSON 备份，在新页面导入。备份包含研究要点和引用记录。原始 PDF 与可选的本机页文本索引不随备份保存，迁移后请在「检索问答」中重新关联 PDF。
 
-**可选模型**　若要直接提问，在启动前为本机进程配置 `DEEPSEEK_API_KEY`，或配置 `OPENAI_API_KEY` 与支持 JSON Chat Completions 的 `OPENAI_MODEL`。模型请求可能收费。仅在点击发送后提交所选摘录和问题，以及语言与结果格式说明。密钥只放在本机进程环境，不要写入文件。将 `PAPER_AI` 设为 `off` 可关闭直接提问。请勿将本机服务转发到公网。
+**可选模型**　若要直接调用模型，在启动前为本机进程配置 `DEEPSEEK_API_KEY`，或配置 `OPENAI_API_KEY` 与支持 JSON Chat Completions 的 `OPENAI_MODEL`。模型提示词包含问题、所选摘录和任务要求，阅读报告还包含来源编号与前序分析。点击「模型分析」后，同一模型分三步处理，完整一轮最多 3 次请求，可能收费。失败或停止时保留已通过检查的步骤，手动继续可能另计费。密钥只放在本机进程环境，不要写入文件。设置 `PAPER_AI=off` 可关闭直接调用。请勿将本机服务转发到公网。
 
 ## Local use
 
@@ -24,7 +28,9 @@ Extract the entire folder. With Node.js 24 installed, run `node server.js` in th
 
 The bundled Chinese BGE encoder, topic network and extractive reviews work without API keys. Model and runtime notices are in `dist/model/notices/` and `dist/model/tokenizers-license.txt`.
 
-Direct AI is optional. Before startup set `DEEPSEEK_API_KEY` or both `OPENAI_API_KEY` and `OPENAI_MODEL` in the process environment. Provider fees may apply when you send a passage and question. Set `PAPER_AI=off` to disable direct requests. Do not expose the local server to the internet.
+Try the [reading report](http://127.0.0.1:4180/?demo=1&view=report). Follow S1 and S2 to check timing, then follow G1 from **Open questions** to **Proposals**. Verify the full papers and prior work. Choose one passage each from 1–5 papers, update the reader checklist and export Markdown or printable HTML. Local rules run without model calls. You can also copy prompts and check each JSON reply manually.
+
+Direct AI is optional. Before startup set `DEEPSEEK_API_KEY` or both `OPENAI_API_KEY` and `OPENAI_MODEL` in the process environment. **AI analysis** runs up to three potentially billable requests to the same model per report run. Prompts include your question, selected passages and IDs, task instructions and checked earlier steps. Share only authorized material. Resuming a stopped run may cost extra. Set `PAPER_AI=off` to disable direct requests. Do not expose the local server to the internet.
 
 [使用说明 / Documentation](https://github.com/ZJarrive/paper-evidence-board/tree/{{tag}}#readme) · [反馈 / Feedback](https://github.com/ZJarrive/paper-evidence-board/issues/new/choose)
 

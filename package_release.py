@@ -28,7 +28,7 @@ def package():
 
         put("README.md", guide.replace("{{tag}}", tag))
         put("package.json", json.dumps(runtime, indent=2) + "\n")
-        for name in ["server.js", "evidence.js", "LICENSE"]:
+        for name in ["server.js", "evidence.js", "analysis-protocol.js", "LICENSE"]:
             put(name, Path(name).read_bytes())
         for file in sorted(public.rglob("*")):
             if file.is_file():

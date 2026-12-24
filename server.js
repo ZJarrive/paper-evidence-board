@@ -1,12 +1,8 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
-import {
-  prompt,
-  validRequest,
-  validSynthesis,
-  synthesisPrompt,
-} from "./evidence.js";
+import { analysisPrompt, checkStage } from "./analysis-protocol.js";
+import { prompt, synthesisPrompt } from "./evidence.js";
 
 const types = {
   ".html": "text/html",
@@ -43,7 +39,8 @@ async function payload(req) {
   let length = 0;
   for await (const chunk of req) {
     length += chunk.length;
-    if (length > 32000) throw new Error("oversize");
+    if (length > (req.url.split("?")[0] === "/api/analyze" ? 96000 : 32000))
+      throw new Error("oversize");
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -106,11 +103,20 @@ export function appServer(env = process.env, request = fetch) {
           return send(502, {});
         }
       }
+      const analysis = path === "/api/analyze";
       const multi = path === "/api/synthesize";
-      if (!multi && path !== "/api/ask") return send(404, {});
+      if (!analysis && !multi && path !== "/api/ask") return send(404, {});
       if (!provider) return send(503, {});
-      if (!(multi ? validSynthesis(input) : validRequest(input)))
+      let content;
+      try {
+        content = analysis
+          ? analysisPrompt(input)
+          : multi
+            ? synthesisPrompt(input)
+            : prompt(input);
+      } catch {
         return send(400, {});
+      }
       if (busy) return send(429, {});
       busy = true;
       const controller = new AbortController();
@@ -128,16 +134,19 @@ export function appServer(env = process.env, request = fetch) {
             messages: [
               {
                 role: "user",
-                content: multi ? synthesisPrompt(input) : prompt(input),
+                content,
               },
             ],
             response_format: { type: "json_object" },
             ...(provider.name === "DeepSeek"
               ? {
                   thinking: { type: "disabled" },
-                  max_tokens: multi ? 1900 : 900,
+                  max_tokens: analysis ? 2600 : multi ? 1900 : 900,
                 }
-              : { max_completion_tokens: multi ? 2400 : 1500, store: false }),
+              : {
+                  max_completion_tokens: analysis ? 3200 : multi ? 2400 : 1500,
+                  store: false,
+                }),
           }),
           signal: AbortSignal.any([
             controller.signal,
@@ -148,6 +157,13 @@ export function appServer(env = process.env, request = fetch) {
         const reply = (await r.json()).choices?.[0]?.message?.content;
         if (typeof reply !== "string" || !reply.trim() || reply.length > 12000)
           return send(502, {});
+        if (analysis) {
+          try {
+            return send(200, { result: checkStage(input, reply) });
+          } catch (error) {
+            return send(422, { error: error.message });
+          }
+        }
         return send(200, { reply });
       } catch {
         return send(502, {});

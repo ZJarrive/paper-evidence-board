@@ -90,6 +90,22 @@ export function review({
     "review-local",
   );
   const send = button("", sendReview, "secondary", "review-send");
+  const analyze = button(
+    t("生成阅读报告", "Build report"),
+    () => {
+      state.reportSelection = {
+        question: title.value.trim(),
+        sources: selected.map(({ paper, text, locator }) => ({
+          paperId: paper.id,
+          text,
+          locator,
+        })),
+      };
+      navigate("report");
+    },
+    "secondary",
+    "review-report",
+  );
   send.hidden = true;
   const provider = make(
     "p",
@@ -145,7 +161,7 @@ export function review({
     check,
   );
   const toolbar = panel(
-    row(title, localButton, send),
+    row(title, localButton, send, analyze),
     provider,
     manual,
     feedback,
@@ -220,6 +236,7 @@ export function review({
     for (const c of cards)
       c.checkBox.disabled = selected.length >= 5 && !c.checkBox.checked;
     const invalid = selected.length < 2 || !title.value.trim();
+    analyze.disabled = !selected.length || !title.value.trim();
     send.disabled =
       localButton.disabled =
       copy.disabled =

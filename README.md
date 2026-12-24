@@ -4,7 +4,29 @@
 
 把论文里的每一条判断连回原句和页码。直接在浏览器中打开 PDF，收集多段摘录，比较模型回答和原文，再决定哪些内容进入笔记。无需注册。点击 **English** 切换界面。
 
-[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.4.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.4.0/paper-evidence-board-v0.4.0.zip)
+[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.5.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.5.0/paper-evidence-board-v0.5.0.zip)
+
+## 论文阅读报告
+
+[打开三篇虚构论文的阅读报告](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report) · [查看导出的 Markdown](docs/reading-report.md) · [反馈阅读体验](https://github.com/ZJarrive/paper-evidence-board/issues/new?template=feedback.yml)
+
+第 7 天检索练习组平均多答对 2 题，第 30 天两组得分相同。能据此断定练习的优势随时间消失吗？打开样例，跟着本机报告核对这条推断。
+
+1. **证据与贡献**　点 S1、S2 回看两篇论文的原句。再点 S3，第 8 页的摘录报告了概念迁移成绩，未说明测验间隔。
+2. **研究缺口**　查看 G1 的回查步骤。要解释分差变化，先核实两次测验是否追踪同一批人。再检查任务、满分和不确定性。摘录中的缺失信息需要回查全文。
+3. **创新方案**　找到对应的 G1，查看如何在同一批样本上安排多次测量，以及什么结果会削弱假设。方案是否有新意，还需检索相关工作。
+
+用自己的文献时，选择 1–5 篇，每篇一段。也可以从检索结果点 **分析并生成阅读报告**，或从综述点 **生成阅读报告**，沿用问题和所选原文。三步完成后，展开 **读者核对记录**，按实际进度勾选，下载带出处和核对状态的 Markdown 或打印版 HTML。修改问题或摘录会清空旧结果，请先导出。
+
+| 分析方式 | 数据与费用 |
+| --- | --- |
+| 本机规则分析 | 默认在浏览器中选取原句，按时间、满分和不确定性等文字标记提示回查方向。无需密钥，不发送摘录。规则可能漏掉其他写法。 |
+| 分步使用其他模型 | 在线版和本机版均可复制本步提示词，自行提交给可信服务，将 JSON 回答粘回后点击 **核对本步**。 |
+| 模型分析 | 配置模型的本机版可用。点击后由同一模型依次提取证据、审查缺口、提出方案，完整一轮最多 3 次请求，可能收费。失败或停止后保留已通过检查的步骤，需手动继续，重新请求可能另计费。 |
+
+两种模型方式的提示词都含问题、所选原文及编号、语言和任务要求，后续步骤还包含已通过检查的前序分析。仅提交有权分享的内容。程序检查逐篇引文匹配、来源编号和方案与缺口的对应关系。即使全部通过，仍须自行判断推断是否成立。
+
+![阅读报告中的原文证据与三步分析](docs/report.png)
 
 ## 从检索到综述
 
@@ -63,7 +85,7 @@
 ## 有出处的 AI 草稿
 
 - **在线版**支持复制提示词。在自己选择的 AI 工具中提交，再把 JSON 回答粘回来，点击 **核对引文**。网页不会自动发送摘录，也无需填写 API 密钥。
-- **本机版**配置模型后可直接提问。点发送时，仅把选中摘录、问题、回答语言和固定指令发给界面注明的模型服务。不会携带 PDF 文件、其他文献或已有笔记。模型服务可能收费，请仅提交有权分享的材料。
+- **本机版**配置模型后可直接提问。单段问答发送选中摘录、问题、回答语言和固定指令。阅读报告还会发送来源编号和前序分析。不会携带 PDF 文件、其他文献或已有笔记。模型服务可能收费，请仅提交有权分享的材料。
 - 系统核对引文是否为摘录中的连续片段，比较时合并空白字符。引文缺失、文字不符或模型判断证据不足时，无法追加草稿。匹配成功只说明这段文字存在。回答是否准确、结论是否成立仍需读者判断。追加后保留「待核对」标记。
 
 <details>
@@ -152,6 +174,16 @@ npm run build
 
 Open the [live library](https://zjarrive.github.io/paper-evidence-board/) and choose **English**. Your existing cards, quotations and reading states stay intact.
 
+### Reading reports
+
+Open the [fictional reading report](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report). Under **Evidence**, follow S1 and S2 to compare day 7 and day 30. S3 gives no delay. In **Open questions**, check G1 before concluding that the difference faded over time. Were the same learners followed? In **Proposals**, find G1 again to see a matched follow-up study and a result that would weaken the hypothesis.
+
+Select one passage per paper from 1–5 papers, or carry a selection over from search or a review. The default report runs locally using sentence selection and simple text patterns. A missing detail in an excerpt calls for checking the full text. A proposal still needs a prior-work search. Update the **Reader checklist** and export Markdown or printable HTML before changing the question or sources.
+
+For optional AI analysis, copy each prompt and check the JSON reply, or use **AI analysis** on a configured local server. One run makes up to three potentially billable requests to the same model. Prompts include the question, selected passages and IDs, task and language instructions, and any checked earlier steps. Share only material you have permission to send. A failed step halts the run. Resuming may incur further charges. Checks cover quotations, source IDs and links between proposals and open questions. Review the interpretation yourself.
+
+### Search, reviews and graphs
+
 Try **[Literature review](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=review)** to select one passage per paper from 2–5 papers. Local extraction picks sentences by query relevance and overlap. Use a manual prompt or a configured provider for synthesis. Each paragraph must cite exact text, every selected source must be covered, and at least one paragraph must cite multiple papers. Check timing, units, and reasoning yourself before using the Markdown draft.
 
 Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=topics)** to follow shared tags, inspect the evidence and compare related papers. Co-occurrence is independent of citations.
@@ -160,7 +192,7 @@ Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo
 
 **Search modes** include default BM25, on-device BGE semantic search and reciprocal rank fusion. The first vector search loads about 39 MB from the app’s host. The model is optimized for Chinese. Semantic ranking uses a cosine floor of 0.50. Above 160 passages, semantic-only mode falls back to keywords and hybrid mode reranks up to 160 keyword candidates. Filter by tag to narrow the search. No remote inference is needed for search.
 
-[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the prebuilt ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.4.0/paper-evidence-board-v0.4.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
+[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.5.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.5.0/paper-evidence-board-v0.5.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
 
 - **Search & ask** ranks excerpts and optional PDF page text in a Web Worker. Notes and drafts stay outside retrieval. Confirm 1–5 passages and check a model response, or try **See a worked example** with no model call. Select a source ID to locate the exact quotation. The third sample reports a transfer score without a delay interval. Check any claims about timing even if every quotation matches.
 - **Compare** puts 2–4 papers side by side with separate rows for methods, findings, limitations, quotations and notes. Export the table in Markdown.
@@ -177,7 +209,7 @@ Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo
 4. **Zotero** reads public user or group libraries, previews CSL JSON files and exports citation metadata. The local server can also read the Zotero desktop API. All imports are reviewed before saving. No writes are sent to Zotero.
 5. **Look up** sends only the DOI to Crossref when requested. Import BibTeX via a UTF-8 file or pasted text. Matching uses DOI first, then title and year when a DOI is missing.
 
-Run `npm ci` and `npm start` with Node.js 24. For optional direct model requests, set `DEEPSEEK_API_KEY` or both `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment first. When you click send, the selected text and question go to the configured provider with language and response instructions. Provider charges may apply. Use `PAPER_AI=off` for manual review only. Never include API keys in the frontend.
+Run `npm ci` and `npm start` with Node.js 24. For optional direct model requests, set `DEEPSEEK_API_KEY` or both `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment first. When you click send, the selected text and question go to the configured provider with language and response instructions. Reading reports also send source IDs and earlier analysis. Provider charges may apply. Use `PAPER_AI=off` to disable direct model calls. Never include API keys in the frontend.
 
 Records are specific to this browser and site. Use full JSON backups before switching sites, browsers or clearing data. Restoring a backup merges by record ID and keeps the most recently updated version. CSL JSON is for references and Markdown is for writing.
 

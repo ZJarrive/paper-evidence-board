@@ -17,8 +17,17 @@ import { knowledge } from "./knowledge.js";
 import { citations } from "./citations.js";
 import { review } from "./review.js";
 import { topics } from "./topics.js";
+import { report } from "./report.js";
 
 const views = {
+  report: [
+    "READING REPORT",
+    ["论文阅读报告", "Reading report"],
+    [
+      "从原文提取贡献线索，核查证据缺口，设计下一步研究。",
+      "Inspect the evidence, identify gaps and design a follow-up study.",
+    ],
+  ],
   review: [
     "LITERATURE REVIEW",
     ["文献综述", "Literature review"],
@@ -174,12 +183,15 @@ export function initResearch(api) {
       }
       body.append(group);
     }
-    ({ search: knowledge, map: citations, compare, review, topics })[mode](
-      context,
-    );
+    ({ search: knowledge, map: citations, compare, review, topics, report })[
+      mode
+    ](context);
   }
   for (const b of choices)
-    b.addEventListener("click", () => navigate(b.dataset.mode));
+    b.addEventListener("click", () => {
+      if (mode === "report" && b.dataset.mode === mode) return;
+      navigate(b.dataset.mode);
+    });
   el("switch-library").addEventListener("click", () => navigate(mode, !demo));
   el("research-demo").addEventListener("click", () => navigate("search", true));
   return { refresh, close: () => navigate(null, false) };
