@@ -1,0 +1,31 @@
+name: 阅读体验反馈 / Reading feedback
+description: 分享一次具体的阅读体验或改进建议。 Tell us how a reading task went.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        反馈公开可见。请勿提交论文全文、未公开的研究、个人笔记或密钥。
+        Feedback is public. Omit private papers, personal notes and API keys.
+  - type: dropdown
+    id: area
+    attributes:
+      label: 使用场景 / Workflow
+      options:
+        - PDF 阅读与摘录 / PDF excerpts
+        - AI 引文核对 / AI citation checks
+        - Zotero、BibTeX 与 DOI / Reference import
+        - 文献整理与导出 / Library and export
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: 想完成的任务与实际体验 / What were you trying to do, and how did it go?
+      placeholder: 可以用示例 PDF 描述操作过程。 Use the sample PDF to illustrate your experience.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 最想改进的一点 / One change that would help

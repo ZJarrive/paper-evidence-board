@@ -1,3 +1,7 @@
+import { t, language, el, make, initLocale } from "./locale.js";
+import { initAssistant } from "./assistant.js";
+import { initReader } from "./reader.js";
+import { initZotero } from "./zotero.js";
 import {
   getDoi,
   referenceURL,
@@ -6,11 +10,21 @@ import {
   previewBibtex,
 } from "./references.js";
 const KEY = "paper-evidence-board-v1";
-const el = (id) => document.getElementById(id);
+
 const states = ["待阅读", "阅读中", "已读完"];
 let papers = [];
 let filter = "all";
 let editing = null;
+let extra = [];
+function stateLabel(state) {
+  return t(state, ["To read", "Reading", "Finished"][states.indexOf(state)]);
+}
+function passages(paper) {
+  return [
+    { quote: paper.quote, location: paper.location },
+    ...paper.excerpts,
+  ].filter((p) => p.quote.trim());
+}
 const text = (value) => String(value ?? "");
 const uid = () =>
   globalThis.crypto?.randomUUID?.() ||
@@ -22,7 +36,7 @@ function normalize(record) {
     typeof record.title !== "string" ||
     !record.title.trim()
   )
-    throw new Error("每张文献卡必须有标题。");
+    throw new Error(t("每张文献卡必须有标题。", "Each paper needs a title."));
   const year = text(record.year).trim();
   return {
     id: text(record.id) || uid(),
@@ -35,6 +49,15 @@ function normalize(record) {
     quote: text(record.quote),
     location: text(record.location),
     notes: text(record.notes),
+    excerpts: Array.isArray(record.excerpts)
+      ? record.excerpts
+          .filter(
+            (item) => typeof item?.quote === "string" && item.quote.trim(),
+          )
+          .map(({ quote, location }) => ({ quote, location: text(location) }))
+      : [],
+    zoteroId: text(record.zoteroId),
+    csl: record.csl && typeof record.csl === "object" ? record.csl : undefined,
     updated: Number(record.updated) || Date.now(),
   };
 }
@@ -45,7 +68,12 @@ let lastRead;
 function commit(next, message) {
   try {
     if (localStorage.getItem(KEY) !== lastRead) {
-      throw new Error("文献库已在其他页面更新，请刷新后再试。");
+      throw new Error(
+        t(
+          "文献库已在其他页面更新，请刷新后再试。",
+          "Another tab updated your library. Copy your draft before reloading.",
+        ),
+      );
     }
     const serialized = JSON.stringify(next);
     localStorage.setItem(KEY, serialized);
@@ -54,8 +82,12 @@ function commit(next, message) {
     const warning =
       error.name === "Error"
         ? error.message
-        : "保存失败，请检查浏览器存储空间。";
+        : t(
+            "保存失败，请检查浏览器存储空间。",
+            "Could not save. Check available browser storage.",
+          );
     if (el("editor").open) el("form-error").textContent = warning;
+    else if (el("zotero").open) el("z-status").textContent = warning;
     else if (el("bib-dialog").open) el("bib-status").textContent = warning;
     else notify(warning);
     return false;
@@ -76,14 +108,13 @@ function read() {
     papers = stored.map(normalize);
     lastRead = raw;
   } catch {
-    notify("本地文献库读取失败。请先检查浏览器存储，原数据已保留。");
+    notify(
+      t(
+        "本地文献库读取失败。请先检查浏览器存储，原数据已保留。",
+        "Could not read the local library. Check browser storage. Original data kept.",
+      ),
+    );
   }
-}
-function make(tag, value, className) {
-  const node = document.createElement(tag);
-  if (value !== undefined) node.textContent = value;
-  if (className) node.className = className;
-  return node;
 }
 function action(label, callback, cls = "") {
   const b = make("button", label, cls);
@@ -93,7 +124,7 @@ function action(label, callback, cls = "") {
 }
 function card(paper) {
   const article = make("article", undefined, "card");
-  const badge = make("span", paper.status, "badge");
+  const badge = make("span", stateLabel(paper.status), "badge");
   badge.dataset.state = paper.status;
   article.append(
     badge,
@@ -101,7 +132,7 @@ function card(paper) {
     make(
       "p",
       [paper.authors, paper.year].filter(Boolean).join(" · ") ||
-        "作者和年份待补充",
+        t("作者和年份待补充", "Author and year pending"),
       "meta",
     ),
   );
@@ -114,16 +145,18 @@ function card(paper) {
       .forEach((tag) => tags.append(make("span", tag, "tag")));
     article.append(tags);
   }
-  if (paper.quote) {
-    const quote = make("blockquote", paper.quote);
-    if (paper.location)
-      quote.append(make("p", "位置：" + paper.location, "meta"));
+  for (const passage of passages(paper)) {
+    const quote = make("blockquote", passage.quote);
+    if (passage.location)
+      quote.append(
+        make("p", t("位置　", "Source · ") + passage.location, "meta"),
+      );
     article.append(quote);
   }
   if (paper.notes) article.append(make("p", paper.notes, "note"));
   const url = referenceURL(paper.link);
   if (url) {
-    const a = make("a", "打开原文 ↗");
+    const a = make("a", t("打开原文 ↗", "Open source ↗"));
     a.href = url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -131,14 +164,22 @@ function card(paper) {
   }
   const buttons = make("div", undefined, "card-actions");
   buttons.append(
-    action("编辑", () => openEditor(paper)),
+    action(t("编辑", "Edit"), () => openEditor(paper)),
+    ...(passages(paper).length
+      ? [
+          action(t("AI 阅读", "Ask AI"), () => {
+            openEditor(paper);
+            el("ai-open").click();
+          }),
+        ]
+      : []),
     action(
-      "删除",
+      t("删除", "Delete"),
       () => {
-        if (confirm("删除这张文献卡？")) {
+        if (confirm(t("删除这张文献卡？", "Delete this paper?"))) {
           commit(
             papers.filter((item) => item.id !== paper.id),
-            "已删除文献卡。",
+            t("已删除文献卡。", "Paper deleted."),
           );
         }
       },
@@ -154,12 +195,22 @@ function render() {
   el("nav-wait").textContent = counts[0];
   el("reading").textContent = el("nav-reading").textContent = counts[1];
   el("done").textContent = el("nav-done").textContent = counts[2];
-  el("evidence").textContent = papers.filter((p) => p.quote.trim()).length;
+  el("evidence").textContent = papers.filter((p) => passages(p).length).length;
   const query = el("search").value.trim().toLowerCase();
   const visible = papers.filter(
     (p) =>
       (filter === "all" || p.status === filter) &&
-      [p.title, p.authors, p.year, p.link, p.tags, p.quote, p.notes]
+      [
+        p.title,
+        p.authors,
+        p.year,
+        p.link,
+        p.tags,
+        p.quote,
+        p.location,
+        p.notes,
+        ...p.excerpts.flatMap((e) => [e.quote, e.location]),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query),
@@ -169,33 +220,42 @@ function render() {
     order === "year"
       ? Number(b.year) - Number(a.year) || b.updated - a.updated
       : order === "title"
-        ? a.title.localeCompare(b.title, "zh-CN")
+        ? a.title.localeCompare(b.title, language)
         : b.updated - a.updated,
   );
   document.querySelectorAll(".nav").forEach((b) => {
     b.classList.toggle("active", b.dataset.filter === filter);
     b.setAttribute("aria-pressed", String(b.dataset.filter === filter));
   });
-  el("view-title").textContent = filter === "all" ? "全部文献" : filter;
-  el("count").textContent = visible.length + " 条记录";
+  el("view-title").textContent =
+    filter === "all" ? t("全部文献", "All papers") : stateLabel(filter);
+  el("count").textContent =
+    visible.length + t(" 条记录", visible.length === 1 ? " paper" : " papers");
   el("cards").replaceChildren(...visible.map(card));
   el("empty").hidden = visible.length > 0;
   el("empty-title").textContent = papers.length
-    ? "未找到匹配文献"
-    : "还没有文献卡";
+    ? t("未找到匹配文献", "No matches")
+    : t("还没有文献卡", "Your library is empty");
   el("empty-text").textContent = papers.length
-    ? "调整搜索词或切换阅读状态。"
-    : "先添加一篇正在阅读的论文，或加载一份示例。";
-  el("demo").hidden = papers.length > 0;
+    ? t("调整搜索词或切换阅读状态。", "Try another search or reading status.")
+    : t(
+        "选择一篇自己的论文，或用两页示例试试摘录和 AI 阅读。",
+        "Start with your own PDF or try the two-page sample.",
+      );
+  el("try-pdf").hidden = el("demo").hidden = papers.length > 0;
   el("markdown").disabled = papers.length === 0;
 }
 function openEditor(paper = null) {
   editing = paper?.id || null;
+  extra = paper ? [...paper.excerpts] : [];
+  renderExtra();
   const form = el("form");
   form.reset();
   el("duplicate").hidden = true;
-  el("lookup-status").textContent =
-    "点击补全时将 DOI 发给 Crossref，填入空白字段。";
+  el("lookup-status").textContent = t(
+    "点击补全时将 DOI 发给 Crossref，填入空白字段。",
+    "Look up sends only the DOI to Crossref and fills empty fields.",
+  );
   if (paper)
     for (const field of [
       "title",
@@ -209,9 +269,12 @@ function openEditor(paper = null) {
       "notes",
     ])
       form.elements.namedItem(field).value = paper[field];
-  el("form-title").textContent = paper ? "编辑文献卡" : "新建文献卡";
+  el("form-title").textContent = paper
+    ? t("编辑文献卡", "Edit paper")
+    : t("新建文献卡", "New paper");
   el("form-error").textContent = "";
   el("editor").showModal();
+  el("editor").scrollTop = 0;
   if (paper) form.elements.title.focus();
   else form.elements.link.focus();
 }
@@ -259,20 +322,25 @@ function cancelLookup() {
 el("editor").addEventListener("close", cancelLookup);
 el("link").addEventListener("input", () => {
   cancelLookup();
-  el("lookup-status").textContent =
-    "点击补全时将 DOI 发给 Crossref，填入空白字段。";
+  el("lookup-status").textContent = t(
+    "点击补全时将 DOI 发给 Crossref，填入空白字段。",
+    "Look up sends only the DOI to Crossref and fills empty fields.",
+  );
 });
 el("lookup").addEventListener("click", async () => {
   const doi = getDoi(el("link").value);
   const status = el("lookup-status");
   if (!doi) {
-    status.textContent = "请输入 DOI 或 doi.org 链接。";
+    status.textContent = t(
+      "请输入 DOI 或 doi.org 链接。",
+      "Enter a DOI or a doi.org URL.",
+    );
     return;
   }
   const request = new AbortController();
   pendingLookup = request;
   el("lookup").disabled = true;
-  status.textContent = "正在从 Crossref 查询…";
+  status.textContent = t("正在从 Crossref 查询…", "Checking Crossref…");
   const timeout = setTimeout(() => request.abort(), 12000);
   try {
     const response = await fetch(
@@ -294,11 +362,17 @@ el("lookup").addEventListener("click", async () => {
     }
     resetDuplicateWarning();
     status.textContent = filled
-      ? "已补全 " + filled + " 个字段，请核对后保存。"
-      : "未发现可补全的空白字段。";
+      ? t(
+          "已补全 " + filled + " 个字段，请核对后保存。",
+          "Filled " + filled + " field(s). Check before saving.",
+        )
+      : t("未发现可补全的空白字段。", "No empty fields to fill.");
   } catch {
     if (pendingLookup === request)
-      status.textContent = "未能从 Crossref 获取信息，请检查 DOI 或手动录入。";
+      status.textContent = t(
+        "未能从 Crossref 获取信息，请检查 DOI 或手动录入。",
+        "Crossref unavailable. Check the DOI or enter details manually.",
+      );
   } finally {
     clearTimeout(timeout);
     if (pendingLookup === request) cancelLookup();
@@ -308,15 +382,23 @@ el("form").addEventListener("submit", (event) => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(form));
   if (!data.title.trim()) {
-    el("form-error").textContent = "请输入论文标题。";
+    el("form-error").textContent = t(
+      "请输入论文标题。",
+      "Enter a paper title.",
+    );
     return;
   }
   if (data.link.trim() && !referenceURL(data.link)) {
-    el("form-error").textContent = "请输入有效的 DOI 或 http(s) 网页链接。";
+    el("form-error").textContent = t(
+      "请输入有效的 DOI 或 http(s) 网页链接。",
+      "Enter a valid DOI or HTTP(S) URL.",
+    );
     return;
   }
   const paper = normalize({
+    ...(editing ? papers.find((item) => item.id === editing) : {}),
     ...data,
+    excerpts: extra,
     id: editing || uid(),
     updated: Date.now(),
   });
@@ -325,8 +407,10 @@ el("form").addEventListener("submit", (event) => {
     papers.filter((item) => item.id !== editing),
   );
   if (duplicate && !el("allow-duplicate").checked) {
-    el("form-error").textContent =
-      "与已有文献《" + duplicate.title + "》可能重复。";
+    el("form-error").textContent = t(
+      "与已有文献《" + duplicate.title + "》可能重复。",
+      "Possible duplicate of “" + duplicate.title + "”.",
+    );
     el("duplicate").hidden = false;
     el("allow-duplicate").focus();
     return;
@@ -334,21 +418,30 @@ el("form").addEventListener("submit", (event) => {
   const next = editing
     ? papers.map((item) => (item.id === editing ? paper : item))
     : [...papers, paper];
-  if (commit(next, "文献卡已保存。")) el("editor").close();
+  if (commit(next, t("文献卡已保存。", "Paper saved."))) el("editor").close();
 });
 
 el("demo").addEventListener("click", () => {
   const demo = normalize({
-    title: "示例：从研究问题到可检验假设",
-    authors: "示例作者",
+    title: t(
+      "示例：从研究问题到可检验假设",
+      "Example · From a research question to a hypothesis",
+    ),
+    authors: t("示例作者", "Example author"),
     year: "2025",
     status: "阅读中",
-    tags: "研究方法,待核对",
-    quote: "这里可以记录论文中支持判断的原文。",
-    location: "示例页码 4",
-    notes: "示例卡片，仅演示文献整理流程。",
+    tags: t("研究方法,待核对", "Methods,Needs review"),
+    quote: t(
+      "这里可以记录论文中支持判断的原文。",
+      "Capture the passage that supports your claim here.",
+    ),
+    location: t("示例页码 4", "Example page 4"),
+    notes: t(
+      "示例卡片，仅演示文献整理流程。",
+      "Sample card for trying out the library.",
+    ),
   });
-  commit([...papers, demo], "已添加示例卡片。");
+  commit([...papers, demo], t("已添加示例卡片。", "Sample added."));
 });
 
 el("backup").addEventListener("click", () =>
@@ -364,7 +457,7 @@ el("import").addEventListener("change", async (event) => {
     if (!file) return;
     const data = JSON.parse(await file.text());
     if (data.version !== 1 || !Array.isArray(data.papers))
-      throw new Error("不支持的备份格式。");
+      throw new Error(t("不支持的备份格式。", "Unsupported backup format."));
     const incoming = data.papers.map(normalize);
     const merged = new Map(papers.map((p) => [p.id, p]));
     let changed = 0;
@@ -375,9 +468,15 @@ el("import").addEventListener("change", async (event) => {
         changed++;
       }
     }
-    commit([...merged.values()], "已新增或更新 " + changed + " 张文献卡。");
+    commit(
+      [...merged.values()],
+      t(
+        "已新增或更新 " + changed + " 张文献卡。",
+        "Added or updated " + changed + " paper(s).",
+      ),
+    );
   } catch (error) {
-    notify("导入失败：" + error.message);
+    notify(t("导入失败：", "Import failed. ") + error.message);
   } finally {
     event.target.value = "";
   }
@@ -408,7 +507,10 @@ el("bib-file").addEventListener("change", async (event) => {
     el("bib-text").value = content;
     previewEntries();
   } catch {
-    el("bib-status").textContent = "文件读取失败，可粘贴条目后预览。";
+    el("bib-status").textContent = t(
+      "文件读取失败，可粘贴条目后预览。",
+      "Could not read the file. Try pasting the entries.",
+    );
   }
 });
 function previewEntries() {
@@ -416,7 +518,7 @@ function previewEntries() {
   preview = rows.filter((row) => row.paper).map((row) => row.paper);
   el("bib-preview").replaceChildren(
     ...rows.map((row) => {
-      const label = row.title || "未识别条目";
+      const label = row.title || t("未识别条目", "Unrecognized entry");
       return make(
         "li",
         row.reason ? label + " · " + row.reason : label,
@@ -425,12 +527,22 @@ function previewEntries() {
     }),
   );
   el("bib-status").textContent = rows.length
-    ? "可导入 " +
-      preview.length +
-      " 条，跳过 " +
-      (rows.length - preview.length) +
-      " 条。"
-    : "未找到 BibTeX 条目，请检查内容。";
+    ? t(
+        "可导入 " +
+          preview.length +
+          " 条，跳过 " +
+          (rows.length - preview.length) +
+          " 条。",
+        "Ready to import " +
+          preview.length +
+          ". Skipped " +
+          (rows.length - preview.length) +
+          ".",
+      )
+    : t(
+        "未找到 BibTeX 条目，请检查内容。",
+        "No BibTeX entries found. Check the input.",
+      );
   el("bib-save").disabled = !preview.length;
 }
 el("bib-check").addEventListener("click", previewEntries);
@@ -439,7 +551,10 @@ el("bib-save").addEventListener("click", () => {
     preview.length &&
     commit(
       [...papers, ...preview.map(normalize)],
-      "已导入 " + preview.length + " 张文献卡。",
+      t(
+        "已导入 " + preview.length + " 张文献卡。",
+        "Imported " + preview.length + " paper(s).",
+      ),
     )
   ) {
     el("bib-dialog").close();
@@ -447,31 +562,126 @@ el("bib-save").addEventListener("click", () => {
   }
 });
 el("markdown").addEventListener("click", () => {
-  const lines = ["# 文献阅读记录", ""];
+  const lines = [t("# 文献阅读记录", "# Reading notes"), ""];
   for (const p of papers) {
     lines.push(
       "## " + cleanLine(p.title),
       "",
-      "- 作者：" + cleanLine(p.authors),
-      "- 年份：" + p.year,
-      "- 阅读状态：" + p.status,
-      "- DOI / 链接：" + p.link,
-      "- 标签：" + p.tags,
+      t("- 作者：", "- Authors · ") + cleanLine(p.authors),
+      t("- 年份：", "- Year · ") + p.year,
+      t("- 阅读状态　", "- Status · ") + stateLabel(p.status),
+      t("- DOI / 链接：", "- DOI / URL · ") + p.link,
+      t("- 标签：", "- Tags · ") + p.tags,
       "",
     );
-    if (p.quote)
+    for (const passage of passages(p))
       lines.push(
-        p.quote
+        passage.quote
           .split(/\r?\n/)
           .map((line) => "> " + line)
           .join("\n"),
         "",
-        "出处：" + p.location,
+        t("出处　", "Source · ") + cleanLine(passage.location),
         "",
       );
     if (p.notes) lines.push(p.notes, "");
   }
-  download("文献阅读记录.md", lines.join("\n"), "text/markdown;charset=utf-8");
+  download(
+    t("文献阅读记录.md", "reading-notes.md"),
+    lines.join("\n"),
+    "text/markdown;charset=utf-8",
+  );
+});
+
+function renderExtra() {
+  const section = el("extra-quotes");
+  section.hidden = !extra.length;
+  section.replaceChildren(
+    ...extra.map((passage, i) => {
+      const item = make("div", undefined, "extra");
+      const remove = action(
+        t("移除此摘录", "Remove passage"),
+        () => {
+          extra.splice(i, 1);
+          renderExtra();
+        },
+        "text-action",
+      );
+      item.append(
+        make("small", passage.location),
+        make("blockquote", passage.quote),
+        remove,
+      );
+      return item;
+    }),
+  );
+}
+initReader((fields, source, editingCard) => {
+  if (!editingCard) {
+    openEditor();
+    form.elements.status.value = "阅读中";
+  }
+  if (!editingCard || (!editing && !form.elements.title.value.trim())) {
+    for (const [name, val] of Object.entries(fields)) {
+      if (!form.elements.namedItem(name).value.trim())
+        form.elements.namedItem(name).value = val;
+    }
+  }
+  if (
+    !form.elements.quote.value.trim() &&
+    !form.elements.location.value.trim()
+  ) {
+    form.elements.quote.value = source.quote;
+    form.elements.location.value = source.location;
+  } else if (
+    !(
+      form.elements.quote.value === source.quote &&
+      form.elements.location.value === source.location
+    ) &&
+    !extra.some(
+      (p) => p.location === source.location && p.quote === source.quote,
+    )
+  ) {
+    extra.push(source);
+  }
+  renderExtra();
+  resetDuplicateWarning();
+  el("lookup-status").textContent = t(
+    "请核对题名、作者和 DOI。点击补全时只向 Crossref 发送 DOI。",
+    "Check title, authors and DOI. Look up sends only the DOI to Crossref.",
+  );
+  el("ai-open").focus();
+});
+initAssistant(
+  () =>
+    passages({
+      quote: form.elements.quote.value,
+      location: form.elements.location.value,
+      excerpts: extra,
+    }),
+  (note) => {
+    const field = form.elements.notes;
+    field.value = [field.value, note].filter(Boolean).join("\n\n");
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+    field.scrollTop = field.scrollHeight;
+  },
+);
+initZotero(
+  () => papers,
+  (rows) =>
+    commit(
+      [...papers, ...rows.map(normalize)],
+      t(
+        "已从 Zotero 导入 " + rows.length + " 条题录。",
+        "Imported " + rows.length + " Zotero record(s).",
+      ),
+    ),
+  download,
+);
+initLocale(() => {
+  notify("");
+  render();
 });
 read();
 render();

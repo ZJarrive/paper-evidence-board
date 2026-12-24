@@ -8,7 +8,17 @@ Pull requests should describe the issue, expected behavior and test results. Inc
 
 Branch from `main` and follow the [test instructions](README.md). Add parser examples to `tests/references.test.js` and workflow regressions to `tests/library.spec.js`. Preserve v1 backups. Mock Crossref in CI and use the sample DOI to check the live lookup manually.
 
+## 阅读器和模型 / Reader and model checks
+
+使用仓库里的虚构样本复现。如果要提交截图，请先移除个人题录、笔记和密钥。修改 PDF、AI 或 Zotero 时，请更新 [模块测试](tests/reading.test.js)和[浏览器测试](tests/reading.spec.js)，并验证中文及英文的窄屏显示。测试无需真实 API 密钥。请保留引文不匹配的阻断逻辑，以及读者确认后才保存的流程。
+
+Use the fictional sample for screenshots. Do not submit personal libraries, private notes, or API keys. For PDF, AI or Zotero changes, extend the [unit tests](tests/reading.test.js) and [browser tests](tests/reading.spec.js). Check both languages on narrow screens. Mock provider traffic. Keep citation checks and explicit save actions intact.
+
 ## 版本发布 / Releases
+
+GitHub Pages 以 GitHub Actions 为发布源。主分支通过测试后只上传 `dist/`。新增网页依赖时更新 [build.js](build.js) 的文件列表和相应许可证。
+
+Use GitHub Actions as the Pages source. Main branch checks publish only `dist/`. Include new public assets and their licenses in [build.js](build.js).
 
 维护者更新 package 版本及锁文件，在 [CHANGELOG.md](CHANGELOG.md) 添加对应小节，例如 `## v0.1.0`。主分支检查通过后，为该提交推送 `vX.Y.Z` 标签。标签上的测试通过后，GitHub Actions 使用对应小节发布版本。
 

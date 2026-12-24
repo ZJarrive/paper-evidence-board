@@ -6,8 +6,9 @@ export default defineConfig({
   testMatch: "**/*.spec.js",
   use: { baseURL, channel: process.env.PLAYWRIGHT_CHANNEL || undefined },
   webServer: {
-    command: "python -m http.server 4181 --bind 127.0.0.1",
+    command: "npm start",
+    env: { PORT: "4181", PAPER_AI: "off" },
     url: baseURL,
-    timeout: 15000,
+    timeout: 30000,
   },
 });

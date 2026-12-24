@@ -1,0 +1,37 @@
+import { cp, mkdir, rm } from "node:fs/promises";
+import { join } from "node:path";
+
+// Publish an allowlist only. Secrets, local API code and tests stay out of Pages.
+const output = join(import.meta.dirname, "dist");
+await rm(output, { recursive: true, force: true });
+await mkdir(join(output, "pdfjs"), { recursive: true });
+for (const file of [
+  "index.html",
+  "styles.css",
+  "app.js",
+  "references.js",
+  "locale.js",
+  "zotero.js",
+  "reader.js",
+  "assistant.js",
+  "evidence.js",
+  "icon.svg",
+  "sample.pdf",
+  "LICENSE",
+]) {
+  await cp(file, join(output, file));
+}
+for (const path of [
+  "build/pdf.min.mjs",
+  "build/pdf.worker.min.mjs",
+  "build/pdf.renderer.min.mjs",
+  "cmaps",
+  "standard_fonts",
+  "iccs",
+  "wasm",
+  "LICENSE",
+]) {
+  await cp(join("node_modules/pdfjs-dist", path), join(output, "pdfjs", path), {
+    recursive: true,
+  });
+}

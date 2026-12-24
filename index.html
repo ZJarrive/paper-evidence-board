@@ -2,123 +2,225 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>研读札记 · Paper Evidence Board</title>
     <meta name="description" content="整理研究文献、可追溯摘录与阅读进度。" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
     <aside class="rail">
-      <a class="brand" href="./"
-        ><span class="mark">研</span
-        ><span>研读札记<small>PAPER EVIDENCE BOARD</small></span></a
-      >
-      <nav aria-label="阅读视图">
+      <div class="rail-top">
+        <a class="brand" href="./"
+          ><span class="mark">研</span
+          ><span
+            ><span data-en="Paper Evidence">研读札记</span
+            ><small data-en="READING BOARD">PAPER EVIDENCE BOARD</small></span
+          ></a
+        >
+        <button id="lang" class="quiet" data-en="简体中文">English</button>
+      </div>
+      <nav aria-label="阅读视图" data-label="Reading views">
         <button class="nav active" data-filter="all">
-          全部文献 <span id="nav-all">0</span></button
-        ><button class="nav" data-filter="待阅读">
-          待阅读 <span id="nav-wait">0</span></button
-        ><button class="nav" data-filter="阅读中">
-          阅读中 <span id="nav-reading">0</span></button
-        ><button class="nav" data-filter="已读完">
-          已读完 <span id="nav-done">0</span>
+          <b data-en="All papers">全部文献</b><span id="nav-all">0</span>
+        </button>
+        <button class="nav" data-filter="待阅读">
+          <b data-en="To read">待阅读</b><span id="nav-wait">0</span>
+        </button>
+        <button class="nav" data-filter="阅读中">
+          <b data-en="Reading">阅读中</b><span id="nav-reading">0</span>
+        </button>
+        <button class="nav" data-filter="已读完">
+          <b data-en="Finished">已读完</b><span id="nav-done">0</span>
         </button>
       </nav>
       <div class="rail-foot">
-        <p>数据保存于当前浏览器。</p>
-        <button id="backup" class="quiet">导出 JSON 备份</button
-        ><label class="quiet import"
-          >导入 JSON 备份<input
-            id="import"
-            type="file"
-            accept=".json,application/json"
+        <p data-en="Saved in this browser.">数据保存于当前浏览器。</p>
+        <button id="backup" class="quiet" data-en="Back up JSON">
+          导出 JSON 备份
+        </button>
+        <label class="quiet import"
+          ><span data-en="Restore JSON">导入 JSON 备份</span
+          ><input id="import" type="file" accept=".json,application/json"
         /></label>
+        <a
+          class="quiet"
+          href="https://github.com/ZJarrive/paper-evidence-board/issues/new/choose"
+          rel="noopener noreferrer"
+          target="_blank"
+          data-en="Send feedback ↗"
+          >使用反馈 ↗</a
+        >
       </div>
     </aside>
     <main>
       <header class="top">
         <div>
-          <p class="eyebrow">我的文献库</p>
-          <h1>把读过的论文，<br class="mobile-break" />变成有出处的笔记。</h1>
-          <p class="subtitle">保存文献、原文摘录、页码和自己的思考。</p>
+          <p class="eyebrow">PAPER LIBRARY</p>
+          <h1 data-en="My library">我的文献库</h1>
+          <p
+            class="subtitle"
+            data-en="Read a PDF, keep a passage and check AI notes against the source."
+          >
+            阅读 PDF，标注原文页码，对照证据核查 AI 笔记。
+          </p>
         </div>
         <div class="create-actions">
-          <button class="secondary" id="bib-open">导入 BibTeX</button>
-          <button id="add" class="primary">＋ 新建文献卡</button>
+          <button id="add" class="secondary" data-en="＋ New paper">
+            ＋ 新建文献卡
+          </button>
+          <button id="pdf-open" class="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 4q4-1 8 2 4-3 8-2v15q-4-1-8 2-4-3-8-2zM12 6v15"
+              /></svg
+            ><span data-en="Read PDF">阅读 PDF</span>
+          </button>
         </div>
       </header>
       <p id="status" class="notice" role="status"></p>
-      <section class="stats" aria-label="阅读统计">
-        <article><span>文献总数</span><strong id="total">0</strong></article>
-        <article><span>正在阅读</span><strong id="reading">0</strong></article>
-        <article><span>已完成阅读</span><strong id="done">0</strong></article>
+      <section
+        class="stats"
+        aria-label="阅读统计"
+        data-label="Library statistics"
+      >
         <article>
-          <span>有原文摘录</span><strong id="evidence">0</strong>
+          <span data-en="Total papers">文献总数</span
+          ><strong id="total">0</strong>
+        </article>
+        <article>
+          <span data-en="Reading">正在阅读</span><strong id="reading">0</strong>
+        </article>
+        <article>
+          <span data-en="Finished">已完成阅读</span><strong id="done">0</strong>
+        </article>
+        <article>
+          <span data-en="With evidence">有原文摘录</span
+          ><strong id="evidence">0</strong>
         </article>
       </section>
       <section class="workspace">
         <div class="section-head">
           <div>
             <h2 id="view-title">全部文献</h2>
-            <p id="count">0 条记录</p>
+            <p id="count"></p>
           </div>
           <div class="tools">
-            <input
-              id="search"
-              type="search"
-              aria-label="搜索文献"
-              placeholder="搜索标题、作者、标签…"
-            /><select id="sort" aria-label="排序">
-              <option value="updated">最近编辑</option>
-              <option value="year">出版年份</option>
-              <option value="title">标题</option></select
-            ><button id="markdown" class="secondary">导出 Markdown</button>
+            <button id="bib-open" class="secondary" data-en="Import BibTeX">
+              导入 BibTeX
+            </button>
+            <button id="zotero-open" class="secondary">Zotero</button>
+            <button id="markdown" class="secondary" data-en="Export Markdown">
+              导出 Markdown
+            </button>
           </div>
+        </div>
+        <div class="tools search-row">
+          <input
+            id="search"
+            type="search"
+            aria-label="搜索文献"
+            data-label="Search papers"
+            placeholder="搜索文献和笔记…"
+            data-placeholder="Search your library…"
+          />
+          <select id="sort" aria-label="排序" data-label="Sort papers">
+            <option value="updated" data-en="Last edited">最近编辑</option>
+            <option value="year" data-en="Year">出版年份</option>
+            <option value="title" data-en="Title">标题</option>
+          </select>
         </div>
         <div id="cards" class="cards"></div>
         <div id="empty" class="empty" hidden>
-          <div class="empty-icon">▤</div>
-          <h3 id="empty-title">还没有文献卡</h3>
-          <p id="empty-text">先添加一篇正在阅读的论文，或加载一份示例。</p>
-          <button id="demo" class="secondary">加载示例卡片</button>
+          <svg class="stack" viewBox="0 0 118 84" aria-hidden="true">
+            <g
+              stroke="#34766d"
+              stroke-width="1.5"
+              fill="#eff5ef"
+              stroke-linejoin="round"
+            >
+              <path d="M15 22l66-9 17 56-66 9z" fill="#d0e5db" />
+              <rect
+                x="28"
+                y="13"
+                width="66"
+                height="61"
+                rx="5"
+                transform="rotate(5 61 43)"
+              />
+              <rect x="26" y="6" width="61" height="64" rx="5" fill="white" />
+              <path
+                d="M37 23h20m-20 10h38m-38 8h28m-28 9h34m-34 8h16"
+                stroke-linecap="round"
+              />
+              <path d="M65 6v21l6-5 6 5V6z" fill="#e5bb73" stroke="#805d27" />
+            </g>
+          </svg>
+          <h3 id="empty-title"></h3>
+          <p id="empty-text"></p>
+          <div class="sample-actions">
+            <button id="try-pdf" class="secondary" data-en="Read sample PDF">
+              试读示例 PDF
+            </button>
+            <button id="demo" class="text-action" data-en="Load sample card">
+              加载示例卡片
+            </button>
+          </div>
         </div>
       </section>
     </main>
     <dialog id="editor" aria-labelledby="form-title">
       <form id="form">
         <div class="dialog-head">
-          <h2 id="form-title">新建文献卡</h2>
-          <button type="button" id="close" class="icon" aria-label="关闭">
+          <h2 id="form-title"></h2>
+          <button
+            type="button"
+            id="close"
+            class="icon"
+            aria-label="关闭"
+            data-label="Close"
+          >
             ×
           </button>
         </div>
         <div class="lookup">
-          <label for="link">DOI 或网页链接</label>
+          <label for="link" data-en="DOI or URL">DOI 或网页链接</label>
           <div class="lookup-row">
             <input
               id="link"
               name="link"
-              placeholder="10.1038/nature14539 或 https://…"
-            /><button type="button" class="secondary" id="lookup">
+              placeholder="10.1038/nature14539"
+            /><button
+              type="button"
+              class="secondary"
+              id="lookup"
+              data-en="Look up"
+            >
               补全信息
             </button>
           </div>
-          <small id="lookup-status" role="status"
-            >点击补全时将 DOI 发给 Crossref，填入空白字段。</small
-          >
+          <small id="lookup-status" role="status"></small>
         </div>
         <label
-          >论文标题 *<input
+          ><span data-en="Paper title *">论文标题 *</span
+          ><input
             name="title"
             required
             placeholder="输入完整论文标题"
+            data-placeholder="Full paper title"
         /></label>
         <div class="row">
           <label
-            >作者<input name="authors" placeholder="作者或作者团队" /></label
-          ><label
-            >年份<input
+            ><span data-en="Authors">作者</span
+            ><input
+              name="authors"
+              placeholder="作者或作者团队"
+              data-placeholder="Names or organization"
+          /></label>
+          <label
+            ><span data-en="Year">年份</span
+            ><input
               name="year"
               type="number"
               min="1000"
@@ -128,50 +230,98 @@
         </div>
         <div class="row">
           <label
-            >阅读状态<select name="status">
-              <option>待阅读</option>
-              <option>阅读中</option>
-              <option>已读完</option>
+            ><span data-en="Reading status">阅读状态</span
+            ><select name="status">
+              <option value="待阅读" data-en="To read">待阅读</option>
+              <option value="阅读中" data-en="Reading">阅读中</option>
+              <option value="已读完" data-en="Finished">已读完</option>
             </select></label
-          ><label>标签<input name="tags" placeholder="用逗号分隔" /></label>
+          >
+          <label
+            ><span data-en="Tags">标签</span
+            ><input
+              name="tags"
+              placeholder="用逗号分隔"
+              data-placeholder="Separate with commas"
+          /></label>
+        </div>
+        <div class="evidence-tools">
+          <button
+            type="button"
+            class="secondary"
+            id="pdf-more"
+            data-en="Clip from PDF"
+          >
+            从 PDF 摘录
+          </button>
+          <button
+            type="button"
+            class="secondary"
+            id="ai-open"
+            data-en="Ask AI about a passage"
+          >
+            AI 辅助阅读
+          </button>
         </div>
         <label
-          >原文摘录<textarea
+          ><span data-en="Source passage">原文摘录</span
+          ><textarea
             name="quote"
             rows="4"
             placeholder="附上支持你判断的原文"
-          ></textarea></label
-        ><label
-          >页码 / 段落<input
+            data-placeholder="Paste text supporting your claim"
+          ></textarea>
+        </label>
+        <label
+          ><span data-en="Page or section">页码 / 段落</span
+          ><input
             name="location"
-            placeholder="第 4 页，第 2 段" /></label
-        ><label
-          >读后笔记<textarea
+            placeholder="第 4 页，第 2 段"
+            data-placeholder="Page 4, paragraph 2"
+        /></label>
+        <div id="extra-quotes" hidden></div>
+        <label
+          ><span data-en="Reading notes">读后笔记</span
+          ><textarea
             name="notes"
             rows="4"
             placeholder="自己的理解、方法、问题或用途"
-          ></textarea></label
-        ><label class="override" hidden id="duplicate"
-          ><input
-            id="allow-duplicate"
-            type="checkbox"
-          />仍要单独保存此文献卡</label
+            data-placeholder="Your interpretation, methods or questions"
+          ></textarea>
+        </label>
+        <label class="override" hidden id="duplicate"
+          ><input id="allow-duplicate" type="checkbox" /><span
+            data-en="Save as a separate paper anyway"
+            >仍要单独保存此文献卡</span
+          ></label
         >
         <p id="form-error" class="form-error" role="alert"></p>
         <footer>
-          <button type="button" id="cancel" class="secondary">取消</button
-          ><button type="submit" class="primary">保存文献卡</button>
+          <button type="button" id="cancel" class="secondary" data-en="Cancel">
+            取消</button
+          ><button type="submit" class="primary" data-en="Save paper">
+            保存文献卡
+          </button>
         </footer>
       </form>
     </dialog>
     <dialog id="bib-dialog" aria-labelledby="bib-title">
       <div class="dialog-head">
-        <h2 id="bib-title">导入 BibTeX</h2>
-        <button type="button" class="icon" id="bib-close" aria-label="关闭导入">
+        <h2 id="bib-title" data-en="Import BibTeX">导入 BibTeX</h2>
+        <button
+          type="button"
+          class="icon"
+          id="bib-close"
+          aria-label="关闭导入"
+          data-label="Close"
+        >
           ×
         </button>
       </div>
-      <p class="bib-copy">
+      <p
+        class="bib-copy"
+        data-en="Choose a UTF-8 .bib file or paste entries. Existing notes are preserved and duplicates are skipped."
+      >
         选择 UTF-8 编码的 .bib
         文件，或直接粘贴条目。重复项会跳过，已有笔记会保留。
       </p>
@@ -180,8 +330,9 @@
         id="bib-file"
         accept=".bib,.bibtex,text/plain"
         aria-label="选择 BibTeX 文件"
+        data-label="Choose BibTeX file"
       />
-      <label for="bib-text">BibTeX 条目</label>
+      <label for="bib-text" data-en="BibTeX entries">BibTeX 条目</label>
       <textarea
         id="bib-text"
         rows="6"
@@ -191,9 +342,281 @@
       <p id="bib-status" role="status"></p>
       <ul id="bib-preview"></ul>
       <footer>
-        <button type="button" id="bib-check" class="secondary">预览条目</button
-        ><button type="button" id="bib-save" class="primary" disabled>
+        <button
+          type="button"
+          id="bib-check"
+          class="secondary"
+          data-en="Preview"
+        >
+          预览条目</button
+        ><button
+          type="button"
+          id="bib-save"
+          class="primary"
+          disabled
+          data-en="Import"
+        >
           确认导入
+        </button>
+      </footer>
+    </dialog>
+    <dialog id="reader" aria-labelledby="reader-title">
+      <div class="dialog-head">
+        <h2 id="reader-title" data-en="Read and clip a PDF">阅读 PDF</h2>
+        <button
+          type="button"
+          class="icon"
+          id="pdf-close"
+          aria-label="关闭阅读"
+          data-label="Close reader"
+        >
+          ×
+        </button>
+      </div>
+      <div class="picker">
+        <label class="primary import"
+          ><span data-en="Choose a PDF">选择本地 PDF</span
+          ><input id="pdf-file" type="file" accept="application/pdf,.pdf"
+        /></label>
+        <button class="secondary" id="pdf-sample" data-en="Try sample PDF">
+          试读示例 PDF
+        </button>
+        <span class="help" data-en="Up to 50 MB. Files stay on this device."
+          >上限 50 MB，PDF 仅在本机解析。</span
+        >
+      </div>
+      <p id="pdf-status" class="help" role="status"></p>
+      <div class="reader-grid" id="pdf-body" hidden>
+        <section>
+          <div class="page-nav">
+            <button
+              class="secondary"
+              id="pdf-prev"
+              aria-label="上一页"
+              data-label="Previous page"
+            >
+              ←
+            </button>
+            <input
+              type="number"
+              min="1"
+              id="pdf-page"
+              value="1"
+              aria-label="页码"
+              data-label="Page number"
+            />
+            <span id="pdf-count"></span>
+            <button
+              class="secondary"
+              id="pdf-next"
+              aria-label="下一页"
+              data-label="Next page"
+            >
+              →
+            </button>
+            <button id="pdf-view" class="text-action"></button>
+          </div>
+          <div class="lookup-row">
+            <input
+              id="pdf-find"
+              type="search"
+              placeholder="搜索全文"
+              data-placeholder="Find in PDF"
+              aria-label="搜索全文"
+              data-label="Find in PDF"
+              maxlength="120"
+            /><button class="secondary" id="pdf-search" data-en="Find next">
+              查找下一处
+            </button>
+          </div>
+          <p id="pdf-message" role="status" class="help"></p>
+          <textarea
+            id="pdf-text"
+            aria-label="本页文字"
+            data-label="Page text"
+            readonly
+            spellcheck="false"
+          ></textarea>
+          <div id="page-image" hidden></div>
+        </section>
+        <section class="clipping">
+          <h3 data-en="Collect evidence">收集原文证据</h3>
+          <p
+            class="help"
+            data-en="Select text on the page and use the button below, or shorten the passage here. Compare the original layout before saving."
+          >
+            在本页选中文字后点击下方按钮，或在摘录框里删减。保存前请核对原版面。
+          </p>
+          <button id="clip-selection" class="secondary" data-en="Use selection">
+            使用选中原文
+          </button>
+          <label for="clip" data-en="Passage to save">待保存摘录</label>
+          <textarea
+            id="clip"
+            rows="8"
+            aria-describedby="clip-status"
+          ></textarea>
+          <p id="clip-status" role="status" class="help"></p>
+          <footer>
+            <button id="pdf-use" class="primary" data-en="Add to paper draft">
+              加入文献卡草稿
+            </button>
+          </footer>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="assistant" aria-labelledby="assist-title">
+      <div class="dialog-head">
+        <h2 id="assist-title" data-en="Ask AI about a passage">AI 辅助阅读</h2>
+        <button
+          type="button"
+          class="icon"
+          id="ai-close"
+          aria-label="关闭"
+          data-label="Close"
+        >
+          ×
+        </button>
+      </div>
+      <label for="ai-source" data-en="Choose evidence">选择证据</label>
+      <select id="ai-source"></select>
+      <blockquote id="ai-context"></blockquote>
+      <label for="ai-question" data-en="Question">想了解什么？</label>
+      <textarea id="ai-question" rows="2" maxlength="500"></textarea>
+      <p class="help" id="ai-provider"></p>
+      <button
+        class="primary"
+        id="ai-send"
+        hidden
+        data-en="Send passage and ask"
+      >
+        发送摘录并提问
+      </button>
+      <details id="ai-manual">
+        <summary data-en="Use another AI tool">使用其他 AI 工具</summary>
+        <p
+          class="help"
+          data-en="Copy the prompt to your AI tool. Only paste text you have permission to share. Return the JSON here to check the citation."
+        >
+          把提示词发给你常用的模型，将返回的 JSON
+          粘贴到下方核对引文。请仅分享有权提供的原文。
+        </p>
+        <textarea
+          id="ai-prompt"
+          rows="4"
+          readonly
+          aria-label="提示词"
+          data-label="Prompt"
+        ></textarea>
+        <button class="secondary" id="copy-prompt" data-en="Copy prompt">
+          复制提示词
+        </button>
+        <textarea
+          id="ai-json"
+          rows="3"
+          maxlength="12000"
+          aria-label="模型返回的 JSON"
+          data-label="JSON from the model"
+          placeholder="JSON"
+        ></textarea>
+        <button class="secondary" id="ai-check" data-en="Check citation">
+          核对引文
+        </button>
+      </details>
+      <p id="ai-status" class="help" role="status"></p>
+      <section id="ai-result" hidden>
+        <strong data-en="AI draft · Review required">AI 草稿 · 待核对</strong>
+        <p id="ai-answer"></p>
+        <blockquote id="ai-quote"></blockquote>
+        <p id="ai-limit"></p>
+        <p
+          class="help"
+          data-en="The quote matches the passage. Check that it supports the answer before using it."
+        >
+          引文已匹配原文。结论是否由原文支持，仍需人工核对。
+        </p>
+        <footer>
+          <button class="primary" id="ai-apply" data-en="Append draft to notes">
+            追加到读后笔记
+          </button>
+        </footer>
+      </section>
+    </dialog>
+    <dialog id="zotero" aria-labelledby="zotero-title">
+      <div class="dialog-head">
+        <h2 id="zotero-title" data-en="Connect to Zotero">连接 Zotero</h2>
+        <button
+          type="button"
+          class="icon"
+          id="z-close"
+          aria-label="关闭"
+          data-label="Close"
+        >
+          ×
+        </button>
+      </div>
+      <p
+        class="help"
+        data-en="Read bibliographic metadata only. Nothing will be written to Zotero. Choose a CSL JSON export for a private library."
+      >
+        仅读取题录，不会修改 Zotero。私有文献库可以选择从 Zotero 导出的 CSL JSON
+        文件。
+      </p>
+      <label for="z-source" data-en="Source">数据来源</label>
+      <select id="z-source">
+        <option value="file" data-en="CSL JSON file">CSL JSON 文件</option>
+        <option value="users" data-en="Public user library">
+          公开个人文献库
+        </option>
+        <option value="groups" data-en="Public group library">
+          公开群组文献库
+        </option>
+        <option
+          value="desktop"
+          id="z-local"
+          hidden
+          data-en="Zotero desktop (local)"
+        >
+          本机 Zotero 桌面端
+        </option>
+      </select>
+      <input
+        id="z-file"
+        type="file"
+        accept=".json,application/json"
+        aria-label="选择 CSL JSON 文件"
+        data-label="Choose a CSL JSON file"
+      />
+      <div id="z-network" hidden>
+        <label id="z-id-field"
+          ><span data-en="Numeric library ID">文献库数字 ID</span
+          ><input
+            id="z-id"
+            inputmode="numeric"
+            maxlength="12"
+            placeholder="475425"
+        /></label>
+        <button class="secondary" id="z-load" data-en="Read library">
+          读取题录
+        </button>
+      </div>
+      <p id="z-status" role="status" class="help"></p>
+      <label id="z-bulk" class="override" hidden
+        ><input type="checkbox" id="z-all" /><span
+          data-en="Select all new papers"
+          >全选可导入条目</span
+        ></label
+      >
+      <ul id="z-preview"></ul>
+      <button id="z-more" hidden class="text-action" data-en="Load next 25">
+        再读取 25 条
+      </button>
+      <footer>
+        <button id="z-export" class="secondary" data-en="Export CSL JSON">
+          导出 CSL JSON
+        </button>
+        <button id="z-save" class="primary" disabled data-en="Import selected">
+          导入所选
         </button>
       </footer>
     </dialog>

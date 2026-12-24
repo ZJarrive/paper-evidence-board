@@ -1,14 +1,19 @@
 {
   "name": "paper-evidence-board",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/references.test.js && playwright test",
+    "build": "node build.js",
+    "start": "npm run build && node server.js",
+    "test": "node --test tests/*.test.js && playwright test",
     "test:browser": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
   }
 }

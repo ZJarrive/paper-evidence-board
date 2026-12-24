@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 // The identifier is case-insensitive. Strip URL query fragments only for resolver links.
 export function getDoi(input) {
   let value = input.trim().replace(/^doi:\s*/i, "");
@@ -52,11 +53,13 @@ function titleKey(paper) {
 }
 
 // Distinct DOIs can describe different papers with the same title and year.
-function duplicateIndex(library) {
+export function duplicateIndex(library) {
   const byDoi = new Map();
+  const byZotero = new Map();
   const byTitle = new Map();
   const withoutDoi = new Map();
   function add(paper) {
+    if (paper.zoteroId) byZotero.set(paper.zoteroId, paper);
     const doi = getDoi(paper.link);
     const key = titleKey(paper);
     if (doi) byDoi.set(doi, paper);
@@ -64,6 +67,8 @@ function duplicateIndex(library) {
     if (key && !doi) withoutDoi.set(key, paper);
   }
   function find(paper) {
+    if (paper.zoteroId && byZotero.has(paper.zoteroId))
+      return byZotero.get(paper.zoteroId);
     const doi = getDoi(paper.link);
     const key = titleKey(paper);
     return doi ? (byDoi.get(doi) ?? withoutDoi.get(key)) : byTitle.get(key);
@@ -95,7 +100,8 @@ function splitTopLevel(source, delimiter) {
       start = i + 1;
     }
   }
-  if (depth !== 0 || quoted) throw new Error("括号或引号未闭合");
+  if (depth !== 0 || quoted)
+    throw new Error(t("括号或引号未闭合", "Unclosed brace or quote"));
   parts.push(source.slice(start));
   return parts;
 }
@@ -110,7 +116,12 @@ function bibText(value) {
     ) {
       return part.slice(1, -1);
     }
-    throw new Error("暂不支持未展开的 BibTeX 字符串宏");
+    throw new Error(
+      t(
+        "暂不支持未展开的 BibTeX 字符串宏",
+        "Expand BibTeX macros before importing",
+      ),
+    );
   });
   return parts
     .join("")
@@ -122,22 +133,23 @@ function bibText(value) {
 
 function readEntry(content) {
   const [key, ...fields] = splitTopLevel(content, ",");
-  if (!key.trim()) throw new Error("缺少引用键");
+  if (!key.trim()) throw new Error(t("缺少引用键", "Missing citation key"));
   const metadata = {};
   for (const raw of fields) {
     if (!raw.trim()) continue;
     const equals = raw.indexOf("=");
-    if (equals < 1) throw new Error("字段格式不完整");
+    if (equals < 1) throw new Error(t("字段格式不完整", "Incomplete field"));
     const name = raw.slice(0, equals).trim().toLowerCase();
     if (["title", "year", "author", "doi", "url", "keywords"].includes(name)) {
       metadata[name] = bibText(raw.slice(equals + 1));
     }
   }
-  if (!metadata.title) throw new Error("缺少标题");
+  if (!metadata.title) throw new Error(t("缺少标题", "Missing title"));
   const doi = getDoi(metadata.doi || "");
-  if (metadata.doi && !doi) throw new Error("DOI 格式有误");
+  if (metadata.doi && !doi) throw new Error(t("DOI 格式有误", "Invalid DOI"));
   const link = doi || metadata.url || "";
-  if (link && !referenceURL(link)) throw new Error("链接格式有误");
+  if (link && !referenceURL(link))
+    throw new Error(t("链接格式有误", "Invalid link"));
   return {
     title: metadata.title,
     authors: (metadata.author || "").replace(/\s+and\s+/gi, "；"),
@@ -174,7 +186,12 @@ export function previewBibtex(text, library) {
   while ((match = pattern.exec(source))) {
     const end = entryEnd(source, pattern.lastIndex, match[2]);
     if (end === -1) {
-      rows.push({ reason: "条目未闭合，请检查后重新导入剩余内容" });
+      rows.push({
+        reason: t(
+          "条目未闭合，请检查后重新导入剩余内容",
+          "Unclosed entry. Correct it before importing the remaining entries.",
+        ),
+      });
       break;
     }
     const content = source.slice(pattern.lastIndex, end);
@@ -184,7 +201,10 @@ export function previewBibtex(text, library) {
       const paper = readEntry(content);
       const duplicate = known.find(paper);
       if (duplicate) {
-        rows.push({ title: paper.title, reason: "可能重复，已跳过" });
+        rows.push({
+          title: paper.title,
+          reason: t("可能重复，已跳过", "Possible duplicate, skipped"),
+        });
       } else {
         rows.push({ title: paper.title, paper });
         known.add(paper);

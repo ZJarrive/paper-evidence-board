@@ -6,7 +6,7 @@ body:
     attributes:
       label: 复现步骤 / Steps to reproduce
       description: 请使用可公开的最小示例，隐去个人信息。 Use a minimal example without private data.
-      placeholder: 导入包含两个 DOI 的 .bib 文件，再按标题搜索。
+      placeholder: 用示例 PDF 搜索 mean difference，切换原版面后查看第 2 页的摘录。
     validations:
       required: true
   - type: textarea
