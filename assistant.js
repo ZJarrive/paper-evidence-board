@@ -1,7 +1,7 @@
 import { t, language, el, make } from "./locale.js";
 import { checkAnswer, maxPassage, prompt, validRequest } from "./evidence.js";
 
-async function post(path, data, signal) {
+export async function post(path, data, signal) {
   const response = await fetch("/api/" + path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

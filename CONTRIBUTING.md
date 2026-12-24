@@ -14,11 +14,21 @@ Branch from `main` and follow the [test instructions](README.md). Add parser exa
 
 Use the fictional sample for screenshots. Do not submit personal libraries, private notes, or API keys. For PDF, AI or Zotero changes, extend the [unit tests](tests/reading.test.js) and [browser tests](tests/reading.spec.js). Check both languages on narrow screens. Mock provider traffic. Keep citation checks and explicit save actions intact.
 
+## 跨论文工作流 / Research workflows
+
+用[虚构样例](https://zjarrive.github.io/paper-evidence-board/?demo=1)描述检索问题、期望命中的来源及实际结果。复核时注意组别、时间、单位、缺失的信息。不要上传个人文献库。修改检索、引用或对比时，请扩展 [核心测试](tests/research.test.js)和[浏览器测试](tests/research.spec.js)。保留无模型路径，测试不得使用付费接口。
+
+Report retrieval issues with a fictional query and the expected and actual sources. For changes to comparison, indexing, citations or synthesis, extend the research tests with edge cases such as a quotation attached to the wrong ID. Check pages at 390, 1280 and 1672 pixels wide. Run tests without live model keys.
+
 ## 版本发布 / Releases
 
 GitHub Pages 以 GitHub Actions 为发布源。主分支通过测试后只上传 `dist/`。新增网页依赖时更新 [build.js](build.js) 的文件列表和相应许可证。
 
 Use GitHub Actions as the Pages source. Main branch checks publish only `dist/`. Include new public assets and their licenses in [build.js](build.js).
+
+发布前保持 `package.json` 版本、更新记录和标签一致。在干净的构建后运行 `python3 package_release.py`（仅用 Python 标准库）。解压生成的 ZIP，使用 Node.js 24 运行 `node server.js` 检查样例。标签检查通过后，工作流会自动附上预构建 ZIP。
+
+Keep the package version, tag and changelog in sync. After a clean build, run `python3 package_release.py` and try the extracted archive using `node server.js` without installing dependencies. The tag workflow attaches that release’s prebuilt ZIP.
 
 维护者更新 package 版本及锁文件，在 [CHANGELOG.md](CHANGELOG.md) 添加对应小节，例如 `## v0.1.0`。主分支检查通过后，为该提交推送 `vX.Y.Z` 标签。标签上的测试通过后，GitHub Actions 使用对应小节发布版本。
 

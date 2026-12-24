@@ -36,6 +36,55 @@ async function engine() {
   return pdf;
 }
 
+function loadDocument(pdf, bytes) {
+  return pdf.getDocument({
+    data: new Uint8Array(bytes),
+    cMapUrl: new URL("cmaps/", base).href,
+    cMapPacked: true,
+    standardFontDataUrl: new URL("standard_fonts/", base).href,
+    wasmUrl: new URL("wasm/", base).href,
+    iccUrl: new URL("iccs/", base).href,
+    enableXfa: false,
+    maxImageSize: 25000000,
+  });
+}
+
+export async function extractDocument(file, signal, progress) {
+  if (file.size > 50 * 1024 * 1024) throw new Error("size");
+  const pdf = await engine();
+  const bytes = await file.arrayBuffer();
+  signal.throwIfAborted();
+  const task = loadDocument(pdf, bytes);
+  const abort = () => task.destroy().catch(() => {});
+  signal.addEventListener("abort", abort, { once: true });
+  try {
+    const doc = await task.promise;
+    if (doc.numPages > 500) throw new Error("size");
+    const pages = [];
+    let size = 0;
+    for (let n = 1; n <= doc.numPages; n++) {
+      signal.throwIfAborted();
+      const page = await doc.getPage(n);
+      const text = extractLines((await page.getTextContent()).items);
+      page.cleanup();
+      size += text.length;
+      if (size > 1500000) throw new Error("size");
+      pages.push(text);
+      progress(n, doc.numPages);
+    }
+    if (!size) throw new Error("ocr");
+    const meta = await doc.getMetadata().catch(() => null);
+    return {
+      name: file.name,
+      pages,
+      doi: paperFields(meta?.info, pages[0], file.name).link,
+    };
+  } finally {
+    signal.removeEventListener("abort", abort);
+    if (!signal.aborted) await task.destroy();
+  }
+}
+
 export function initReader(onClip) {
   const dialog = el("reader"),
     text = el("pdf-text"),
@@ -125,16 +174,7 @@ export function initReader(onClip) {
       if (s !== current) return;
       if (!new TextDecoder().decode(bytes.slice(0, 1024)).includes("%PDF-"))
         throw new Error("not a PDF");
-      s.task = pdf.getDocument({
-        data: new Uint8Array(bytes),
-        cMapUrl: new URL("cmaps/", base).href,
-        cMapPacked: true,
-        standardFontDataUrl: new URL("standard_fonts/", base).href,
-        wasmUrl: new URL("wasm/", base).href,
-        iccUrl: new URL("iccs/", base).href,
-        enableXfa: false,
-        maxImageSize: 25000000,
-      });
+      s.task = loadDocument(pdf, bytes);
       s.doc = await s.task.promise;
       if (s !== current) return;
       const [first, meta] = await Promise.all([

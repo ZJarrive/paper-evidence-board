@@ -1,7 +1,12 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
-import { prompt, validRequest } from "./evidence.js";
+import {
+  prompt,
+  validRequest,
+  validSynthesis,
+  synthesisPrompt,
+} from "./evidence.js";
 
 const types = {
   ".html": "text/html",
@@ -98,9 +103,11 @@ export function appServer(env = process.env, request = fetch) {
           return send(502, {});
         }
       }
-      if (path !== "/api/ask") return send(404, {});
+      const multi = path === "/api/synthesize";
+      if (!multi && path !== "/api/ask") return send(404, {});
       if (!provider) return send(503, {});
-      if (!validRequest(input)) return send(400, {});
+      if (!(multi ? validSynthesis(input) : validRequest(input)))
+        return send(400, {});
       if (busy) return send(429, {});
       busy = true;
       const controller = new AbortController();
@@ -115,11 +122,19 @@ export function appServer(env = process.env, request = fetch) {
           },
           body: JSON.stringify({
             model: provider.model,
-            messages: [{ role: "user", content: prompt(input) }],
+            messages: [
+              {
+                role: "user",
+                content: multi ? synthesisPrompt(input) : prompt(input),
+              },
+            ],
             response_format: { type: "json_object" },
             ...(provider.name === "DeepSeek"
-              ? { thinking: { type: "disabled" }, max_tokens: 900 }
-              : { max_completion_tokens: 1500, store: false }),
+              ? {
+                  thinking: { type: "disabled" },
+                  max_tokens: multi ? 1900 : 900,
+                }
+              : { max_completion_tokens: multi ? 2400 : 1500, store: false }),
           }),
           signal: AbortSignal.any([
             controller.signal,

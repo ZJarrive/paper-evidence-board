@@ -3,6 +3,15 @@ import { initAssistant } from "./assistant.js";
 import { initReader } from "./reader.js";
 import { initZotero } from "./zotero.js";
 import {
+  dimensions,
+  passages,
+  normalizeReferences,
+  pruneReferences,
+  changedDoi,
+} from "./research-data.js";
+import { removeDocument } from "./index-store.js";
+import { initResearch } from "./research.js";
+import {
   getDoi,
   referenceURL,
   crossrefFields,
@@ -19,12 +28,6 @@ let extra = [];
 function stateLabel(state) {
   return t(state, ["To read", "Reading", "Finished"][states.indexOf(state)]);
 }
-function passages(paper) {
-  return [
-    { quote: paper.quote, location: paper.location },
-    ...paper.excerpts,
-  ].filter((p) => p.quote.trim());
-}
 const text = (value) => String(value ?? "");
 const uid = () =>
   globalThis.crypto?.randomUUID?.() ||
@@ -38,8 +41,11 @@ function normalize(record) {
   )
     throw new Error(t("每张文献卡必须有标题。", "Each paper needs a title."));
   const year = text(record.year).trim();
+  const id = text(record.id) || uid();
   return {
-    id: text(record.id) || uid(),
+    id,
+    references: normalizeReferences(record.references, id),
+    ...Object.fromEntries(dimensions.map(([key]) => [key, text(record[key])])),
     title: text(record.title).trim(),
     authors: text(record.authors),
     year,
@@ -62,10 +68,11 @@ function normalize(record) {
   };
 }
 function notify(message) {
-  el("status").textContent = message;
+  el(el("library").hidden ? "research-notice" : "status").textContent = message;
 }
 let lastRead;
 function commit(next, message) {
+  next = pruneReferences(next, Date.now());
   try {
     if (localStorage.getItem(KEY) !== lastRead) {
       throw new Error(
@@ -92,6 +99,19 @@ function commit(next, message) {
     else notify(warning);
     return false;
   }
+  const byId = new Map(next.map((p) => [p.id, p]));
+  for (const p of papers) {
+    const updated = byId.get(p.id);
+    if (!updated || getDoi(p.link) !== getDoi(updated.link))
+      removeDocument(p.id).catch(() =>
+        notify(
+          t(
+            "索引清理失败，请在检索问答中检查。",
+            "Index cleanup failed. Review local PDF indexes.",
+          ),
+        ),
+      );
+  }
   papers = next;
   filter = "all";
   el("search").value = "";
@@ -105,7 +125,7 @@ function read() {
     const raw = localStorage.getItem(KEY);
     const stored = JSON.parse(raw ?? "[]");
     if (!Array.isArray(stored)) throw new Error();
-    papers = stored.map(normalize);
+    papers = pruneReferences(stored.map(normalize));
     lastRead = raw;
   } catch {
     notify(
@@ -153,6 +173,16 @@ function card(paper) {
       );
     article.append(quote);
   }
+  const fields = dimensions.filter(([key]) => paper[key].trim());
+  if (fields.length) {
+    const study = make("details", undefined, "study-fields");
+    study.append(
+      make("summary", t("研究要点", "Research fields") + " · " + fields.length),
+    );
+    for (const [key, zh, en] of fields)
+      study.append(make("b", t(zh, en)), make("p", paper[key]));
+    article.append(study);
+  }
   if (paper.notes) article.append(make("p", paper.notes, "note"));
   const url = referenceURL(paper.link);
   if (url) {
@@ -176,7 +206,14 @@ function card(paper) {
     action(
       t("删除", "Delete"),
       () => {
-        if (confirm(t("删除这张文献卡？", "Delete this paper?"))) {
+        if (
+          confirm(
+            t(
+              "删除这张文献卡及相关引用和 PDF 索引？",
+              "Delete this paper, its citation links and its PDF index?",
+            ),
+          )
+        ) {
           commit(
             papers.filter((item) => item.id !== paper.id),
             t("已删除文献卡。", "Paper deleted."),
@@ -209,6 +246,7 @@ function render() {
         p.quote,
         p.location,
         p.notes,
+        ...dimensions.map(([key]) => p[key]),
         ...p.excerpts.flatMap((e) => [e.quote, e.location]),
       ]
         .join(" ")
@@ -244,6 +282,7 @@ function render() {
       );
   el("try-pdf").hidden = el("demo").hidden = papers.length > 0;
   el("markdown").disabled = papers.length === 0;
+  research.refresh();
 }
 function openEditor(paper = null) {
   editing = paper?.id || null;
@@ -251,6 +290,7 @@ function openEditor(paper = null) {
   renderExtra();
   const form = el("form");
   form.reset();
+  el("study-details").open = false;
   el("duplicate").hidden = true;
   el("lookup-status").textContent = t(
     "点击补全时将 DOI 发给 Crossref，填入空白字段。",
@@ -267,6 +307,7 @@ function openEditor(paper = null) {
       "quote",
       "location",
       "notes",
+      ...dimensions.map(([key]) => key),
     ])
       form.elements.namedItem(field).value = paper[field];
   el("form-title").textContent = paper
@@ -292,6 +333,7 @@ function cleanLine(value) {
 document.querySelectorAll(".nav").forEach((b) =>
   b.addEventListener("click", () => {
     filter = b.dataset.filter;
+    research.close();
     render();
   }),
 );
@@ -563,6 +605,7 @@ el("bib-save").addEventListener("click", () => {
 });
 el("markdown").addEventListener("click", () => {
   const lines = [t("# 文献阅读记录", "# Reading notes"), ""];
+  const cards = new Map(papers.map((p) => [p.id, p]));
   for (const p of papers) {
     lines.push(
       "## " + cleanLine(p.title),
@@ -574,6 +617,8 @@ el("markdown").addEventListener("click", () => {
       t("- 标签：", "- Tags · ") + p.tags,
       "",
     );
+    for (const [key, zh, en] of dimensions)
+      if (p[key]) lines.push("### " + t(zh, en), "", p[key], "");
     for (const passage of passages(p))
       lines.push(
         passage.quote
@@ -584,7 +629,27 @@ el("markdown").addEventListener("click", () => {
         t("出处　", "Source · ") + cleanLine(passage.location),
         "",
       );
-    if (p.notes) lines.push(p.notes, "");
+    if (p.notes)
+      lines.push("### " + t("读后笔记", "Reading notes"), "", p.notes, "");
+    if (p.references.length) {
+      lines.push("### " + t("引用记录", "References"), "");
+      for (const ref of p.references)
+        lines.push(
+          "- " +
+            [
+              cards.get(ref.id).title,
+              ref.location,
+              ref.origin === "crossref" ? "Crossref" : t("手动记录", "Manual"),
+              changedDoi(p, cards.get(ref.id), ref)
+                ? t("DOI 有变，待重新核对", "DOI changed. Verify again.")
+                : "",
+            ]
+              .filter(Boolean)
+              .map(cleanLine)
+              .join(" · "),
+        );
+      lines.push("");
+    }
   }
   download(
     t("文献阅读记录.md", "reading-notes.md"),
@@ -679,6 +744,12 @@ initZotero(
     ),
   download,
 );
+const research = initResearch({
+  papers: () => papers,
+  commit,
+  download,
+  edit: openEditor,
+});
 initLocale(() => {
   notify("");
   render();

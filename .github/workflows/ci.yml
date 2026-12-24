@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Verify portable archive
+        run: python3 package_release.py
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
@@ -57,6 +59,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Build portable archive
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          python3 package_release.py
       - name: Publish the tested tag with its changelog
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,6 +76,10 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           awk -v tag="$TAG" '/^## / { active = ($2 == tag); next } active && NF { print }' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           test -s "$RUNNER_TEMP/notes.md"
+          archive="paper-evidence-board-$TAG.zip"
+          test -s "$archive"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" "$archive" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          elif ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "$archive"; then
+            gh release upload "$TAG" "$archive"
           fi

@@ -4,6 +4,32 @@
 
 把论文里的每一条判断连回原句和页码。直接在浏览器中打开 PDF，收集多段摘录，比较模型回答和原文，再决定哪些内容进入笔记。无需注册。点击 **English** 切换界面。
 
+[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.3.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.3.0/paper-evidence-board-v0.3.0.zip)
+
+![样例库在本机检索出三篇论文的延迟测验原文](docs/research-zh.png)
+
+## 用三篇论文核对一个问题
+
+打开[样例库](https://zjarrive.github.io/paper-evidence-board/?demo=1)，看一看检索练习和重读的成绩差异。样例均为虚构，不写入个人文献库，也不自动调用付费模型。
+
+1. **检索问答** 会先列出三段原文。选 **查看核对示例** 阅读预写的练习答案。点击来源编号，跳回高亮的原句。修改问题、标签或所选片段会清空旧回答。
+2. **论文对比** 可以并排查看 2–4 篇文献，区分研究问题、方法、发现、局限、原文和个人笔记，导出 Markdown 表格。使用个人文献时可点 **编辑要点** 补充缺项。
+3. **引用图谱** 以一篇论文为中心，箭头指向被引文献。点击相邻论文切换视角。个人文献库中可手动标注编号或页码，也可通过 Crossref 查找 DOI 匹配，逐条确认后保存。
+
+**核对练习**　前两篇词汇测验分别在第 7 天和第 30 天进行。第三篇只给出概念迁移测验的分数，满分也不同。一次模型联调将三篇概括成三个不同时间点。三处引文都能找到，第三个时间点却没有出处。检查结论和局限时，逐项回看时间、分母、任务和人群。
+
+<details>
+<summary>在自己的文献库使用检索增强问答（RAG）</summary>
+
+- **证据范围**　先保存带页码的原文摘录。若要检索全文，进入 **检索问答 → 管理本机 PDF 索引**，选择文献卡及对应 PDF。每张卡可关联一份文件。仅缓存各页文本和索引信息到浏览器 IndexedDB，支持移除或替换。若能提取首页 DOI，系统会检查是否与卡片 DOI 冲突。请自行复核文件对应关系。
+- **本机检索**　可按标签缩小范围。后台线程用中文相邻双字和英文词做 BM25 关键词检索，按页或摘录切分成至多 760 个字符的片段。优先展示不同论文的命中，最多显示 10 段。没有匹配时尝试原文中的术语。笔记、结构化要点和模型草稿不参与检索。手动录入的摘录仍需自行核对出处。
+- **提问与核对**　勾选 1–5 段。在线版可复制提示词，粘贴模型 JSON 后核对。本机版可直接发送。每条结论至少需要一处与所选编号和文字一致的引文。缺失、错配或证据不足会拦截整份草稿。草稿可导出为含出处的 Markdown，保留待核对标记。
+- **备份**　文献卡、研究要点和引用记录随 v1 JSON 一同备份。PDF 文件和全文索引不随备份迁移。删除文献卡或更换 DOI 会清除其全文索引。单份索引上限为 50 MB、500 页、150 万个字符。浏览器可用空间也会限制保存。
+
+</details>
+
+![横向对照研究设计、发现、局限和出处](docs/research-table.png)
+
 ![示例 PDF 第 2 页的原始版面与摘录](docs/reader-zh.png)
 
 ## 用两页示例试读
@@ -13,7 +39,7 @@
 3. 点 **加入文献卡草稿**，检查题名、DOI 和页码。继续点击 **从 PDF 摘录** 可以在保存前加入更多证据。
 4. 点 **AI 辅助阅读**，提出问题，例如「两组差几分？这个结果能支持一个月后的结论吗？」复核草稿后点 **追加到读后笔记**，最后 **保存文献卡**。
 
-每次摘录须来自同一页的一段连续文字，最多 6,000 个字符。原文件仅在当前阅读会话内使用，保存后保留摘录、文件名和 PDF 顺序页码。文件大小上限为 50 MB。加密 PDF 请先解锁，纯扫描件请先做 OCR。分栏、公式和页眉可能干扰文字顺序，请对照原版面。PDF 页码可能与印刷页码不同。
+每次摘录须来自同一页的一段连续文字，最多 6,000 个字符。普通阅读时原文件仅在当前会话内使用，保存后保留摘录、文件名和 PDF 顺序页码。文件大小上限为 50 MB。加密 PDF 请先解锁，纯扫描件请先做 OCR。分栏、公式和页眉可能干扰文字顺序，请对照原版面。PDF 页码可能与印刷页码不同。
 
 ## 有出处的 AI 草稿
 
@@ -71,12 +97,12 @@
 
 - 支持 UTF-8 BibTeX 文件与粘贴文本。提取标题、作者、年份、DOI、URL 和关键词。常用的花括号、双引号、数字和嵌套标题均可解析。含有未展开的字符串宏、缺少标题或格式异常的条目请在预览中检查，复杂 LaTeX 命令可能保留原样。
 - 两条记录都有 DOI 时比较规范化后的 DOI。否则以规范化标题和相同的非空年份检查重复。批量导入跳过可能重复的条目，手动建立卡片时可以选择单独保存。
-- 只有点击「补全信息」才向 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) 查询 DOI。查询只补空白字段，网络不可用或 Crossref 缺少记录时可手动录入。
+- 点击「补全信息」或「查找 Crossref 引用」才会向 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) 查询当前 DOI。补全只填空白字段。可用 `10.1038/nature14539` 和 `10.1038/323533a0` 建立两张卡，选择前者为中心文献，查找后者。元数据可能不完整，没有匹配时可以手动记录。已关联文献的 DOI 发生变化时，图谱会提示复核。
 - 卡片保存在当前浏览器的本地存储中。换浏览器或清理数据前请下载 JSON 备份。恢复时按记录编号合并，保留更新时间较晚的记录。Markdown 用于阅读和写作。
 
 ## 本地运行与测试 / Run and test
 
-使用 Node.js 24，在仓库根目录运行以下命令。打开 [http://127.0.0.1:4180/](http://127.0.0.1:4180/)。在线版和本机版的浏览器存储相互独立，可通过 JSON 备份迁移。
+使用 Node.js 24。下载上方的预构建 ZIP 后，解压并在含有 `server.js` 的目录运行 `node server.js`。如需从源码运行，在仓库根目录执行以下命令。打开 [http://127.0.0.1:4180/](http://127.0.0.1:4180/)。在线版和本机版的浏览器存储相互独立，可通过 JSON 备份迁移。
 
 ```sh
 npm ci
@@ -104,6 +130,15 @@ npm run build
 ## English
 
 Open the [live library](https://zjarrive.github.io/paper-evidence-board/) and choose **English**. Your existing cards, quotations and reading states stay intact.
+
+[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the prebuilt ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.3.0/paper-evidence-board-v0.3.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
+
+- **Search & ask** ranks excerpts and optional PDF page text in a Web Worker using BM25. Notes and drafts stay outside retrieval. Confirm 1–5 passages and check a model response, or try **See a worked example** with no model call. Select a source ID to locate the exact quotation. The third sample reports a transfer score without a delay interval. Check any claims about timing even if every quotation matches.
+- **Compare** puts 2–4 papers side by side with separate rows for methods, findings, limitations, quotations and notes. Export the table in Markdown.
+- **Citations** displays a paper’s direct incoming and outgoing links. Record a link manually or request Crossref metadata for the focus DOI, review local matches and confirm them individually. The graph marks changed DOI pairs for review.
+- **Local PDF indexes** retain text in this browser only, up to 50 MB, 500 pages and 1.5 million characters per PDF. Rebuild them after restoring JSON backups. Changing a DOI or deleting a card clears its index.
+
+![Sample citation map showing the focus paper and its direct neighbors](docs/map-en.png)
 
 ![Comparing the original PDF with a passage from page 2](docs/reader-en.png)
 

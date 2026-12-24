@@ -7,6 +7,7 @@
     <meta name="description" content="整理研究文献、可追溯摘录与阅读进度。" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="research.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -35,8 +36,44 @@
           <b data-en="Finished">已读完</b><span id="nav-done">0</span>
         </button>
       </nav>
+      <div
+        class="research-nav"
+        role="group"
+        aria-label="研究工具"
+        data-label="Research tools"
+      >
+        <button data-mode="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6M7 9h6M7 12h4" /></svg
+          ><b data-en="Search &amp; ask">检索问答</b>
+        </button>
+        <button data-mode="compare">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 9h18M12 9v11M3 14h18" /></svg
+          ><b data-en="Compare">论文对比</b>
+        </button>
+        <button data-mode="map">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="m9 10 6-4m-6 8 6 4" /></svg
+          ><b data-en="Citations">引用图谱</b>
+        </button>
+      </div>
       <div class="rail-foot">
-        <p data-en="Saved in this browser.">数据保存于当前浏览器。</p>
+        <p id="local-caption" data-en="Saved in this browser.">
+          数据保存于当前浏览器。
+        </p>
+        <p
+          id="demo-caption"
+          hidden
+          data-en="Sample papers stay separate from your library."
+        >
+          样例不会写入个人文献库。
+        </p>
         <button id="backup" class="quiet" data-en="Back up JSON">
           导出 JSON 备份
         </button>
@@ -55,119 +92,142 @@
       </div>
     </aside>
     <main>
-      <header class="top">
-        <div>
-          <p class="eyebrow">PAPER LIBRARY</p>
-          <h1 data-en="My library">我的文献库</h1>
-          <p
-            class="subtitle"
-            data-en="Read a PDF, keep a passage and check AI notes against the source."
-          >
-            阅读 PDF，标注原文页码，对照证据核查 AI 笔记。
-          </p>
-        </div>
-        <div class="create-actions">
-          <button id="add" class="secondary" data-en="＋ New paper">
-            ＋ 新建文献卡
-          </button>
-          <button id="pdf-open" class="primary">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4 4q4-1 8 2 4-3 8-2v15q-4-1-8 2-4-3-8-2zM12 6v15"
-              /></svg
-            ><span data-en="Read PDF">阅读 PDF</span>
-          </button>
-        </div>
-      </header>
-      <p id="status" class="notice" role="status"></p>
-      <section
-        class="stats"
-        aria-label="阅读统计"
-        data-label="Library statistics"
-      >
-        <article>
-          <span data-en="Total papers">文献总数</span
-          ><strong id="total">0</strong>
-        </article>
-        <article>
-          <span data-en="Reading">正在阅读</span><strong id="reading">0</strong>
-        </article>
-        <article>
-          <span data-en="Finished">已完成阅读</span><strong id="done">0</strong>
-        </article>
-        <article>
-          <span data-en="With evidence">有原文摘录</span
-          ><strong id="evidence">0</strong>
-        </article>
-      </section>
-      <section class="workspace">
-        <div class="section-head">
+      <div id="library">
+        <header class="top">
           <div>
-            <h2 id="view-title">全部文献</h2>
-            <p id="count"></p>
-          </div>
-          <div class="tools">
-            <button id="bib-open" class="secondary" data-en="Import BibTeX">
-              导入 BibTeX
-            </button>
-            <button id="zotero-open" class="secondary">Zotero</button>
-            <button id="markdown" class="secondary" data-en="Export Markdown">
-              导出 Markdown
-            </button>
-          </div>
-        </div>
-        <div class="tools search-row">
-          <input
-            id="search"
-            type="search"
-            aria-label="搜索文献"
-            data-label="Search papers"
-            placeholder="搜索文献和笔记…"
-            data-placeholder="Search your library…"
-          />
-          <select id="sort" aria-label="排序" data-label="Sort papers">
-            <option value="updated" data-en="Last edited">最近编辑</option>
-            <option value="year" data-en="Year">出版年份</option>
-            <option value="title" data-en="Title">标题</option>
-          </select>
-        </div>
-        <div id="cards" class="cards"></div>
-        <div id="empty" class="empty" hidden>
-          <svg class="stack" viewBox="0 0 118 84" aria-hidden="true">
-            <g
-              stroke="#34766d"
-              stroke-width="1.5"
-              fill="#eff5ef"
-              stroke-linejoin="round"
+            <p class="eyebrow">PAPER LIBRARY</p>
+            <h1 data-en="My library">我的文献库</h1>
+            <p
+              class="subtitle"
+              data-en="Read a PDF, keep a passage and check AI notes against the source."
             >
-              <path d="M15 22l66-9 17 56-66 9z" fill="#d0e5db" />
-              <rect
-                x="28"
-                y="13"
-                width="66"
-                height="61"
-                rx="5"
-                transform="rotate(5 61 43)"
-              />
-              <rect x="26" y="6" width="61" height="64" rx="5" fill="white" />
-              <path
-                d="M37 23h20m-20 10h38m-38 8h28m-28 9h34m-34 8h16"
-                stroke-linecap="round"
-              />
-              <path d="M65 6v21l6-5 6 5V6z" fill="#e5bb73" stroke="#805d27" />
-            </g>
-          </svg>
-          <h3 id="empty-title"></h3>
-          <p id="empty-text"></p>
-          <div class="sample-actions">
-            <button id="try-pdf" class="secondary" data-en="Read sample PDF">
-              试读示例 PDF
+              阅读 PDF，标注原文页码，对照证据核查 AI 笔记。
+            </p>
+          </div>
+          <div class="create-actions">
+            <button id="add" class="secondary" data-en="＋ New paper">
+              ＋ 新建文献卡
             </button>
-            <button id="demo" class="text-action" data-en="Load sample card">
-              加载示例卡片
+            <button id="pdf-open" class="primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 4q4-1 8 2 4-3 8-2v15q-4-1-8 2-4-3-8-2zM12 6v15"
+                /></svg
+              ><span data-en="Read PDF">阅读 PDF</span>
             </button>
           </div>
-        </div>
+        </header>
+        <p id="status" class="notice" role="status"></p>
+        <section
+          class="stats"
+          aria-label="阅读统计"
+          data-label="Library statistics"
+        >
+          <article>
+            <span data-en="Total papers">文献总数</span
+            ><strong id="total">0</strong>
+          </article>
+          <article>
+            <span data-en="Reading">正在阅读</span
+            ><strong id="reading">0</strong>
+          </article>
+          <article>
+            <span data-en="Finished">已完成阅读</span
+            ><strong id="done">0</strong>
+          </article>
+          <article>
+            <span data-en="With evidence">有原文摘录</span
+            ><strong id="evidence">0</strong>
+          </article>
+        </section>
+        <section class="workspace">
+          <div class="section-head">
+            <div>
+              <h2 id="view-title">全部文献</h2>
+              <p id="count"></p>
+            </div>
+            <div class="tools">
+              <button id="bib-open" class="secondary" data-en="Import BibTeX">
+                导入 BibTeX
+              </button>
+              <button id="zotero-open" class="secondary">Zotero</button>
+              <button id="markdown" class="secondary" data-en="Export Markdown">
+                导出 Markdown
+              </button>
+            </div>
+          </div>
+          <div class="tools search-row">
+            <input
+              id="search"
+              type="search"
+              aria-label="搜索文献"
+              data-label="Search papers"
+              placeholder="搜索文献和笔记…"
+              data-placeholder="Search your library…"
+            />
+            <select id="sort" aria-label="排序" data-label="Sort papers">
+              <option value="updated" data-en="Last edited">最近编辑</option>
+              <option value="year" data-en="Year">出版年份</option>
+              <option value="title" data-en="Title">标题</option>
+            </select>
+          </div>
+          <div id="cards" class="cards"></div>
+          <div id="empty" class="empty" hidden>
+            <svg class="stack" viewBox="0 0 118 84" aria-hidden="true">
+              <g
+                stroke="#34766d"
+                stroke-width="1.5"
+                fill="#eff5ef"
+                stroke-linejoin="round"
+              >
+                <path d="M15 22l66-9 17 56-66 9z" fill="#d0e5db" />
+                <rect
+                  x="28"
+                  y="13"
+                  width="66"
+                  height="61"
+                  rx="5"
+                  transform="rotate(5 61 43)"
+                />
+                <rect x="26" y="6" width="61" height="64" rx="5" fill="white" />
+                <path
+                  d="M37 23h20m-20 10h38m-38 8h28m-28 9h34m-34 8h16"
+                  stroke-linecap="round"
+                />
+                <path d="M65 6v21l6-5 6 5V6z" fill="#e5bb73" stroke="#805d27" />
+              </g>
+            </svg>
+            <h3 id="empty-title"></h3>
+            <p id="empty-text"></p>
+            <div class="sample-actions">
+              <button id="try-pdf" class="secondary" data-en="Read sample PDF">
+                试读示例 PDF
+              </button>
+              <button id="demo" class="text-action" data-en="Load sample card">
+                加载示例卡片
+              </button>
+            </div>
+            <button
+              id="research-demo"
+              class="text-action"
+              data-en="Compare three sample papers →"
+            >
+              试用三篇论文的对比与问答 →
+            </button>
+          </div>
+        </section>
+      </div>
+      <section id="research" hidden aria-labelledby="research-title">
+        <header class="top">
+          <div>
+            <p class="eyebrow" id="research-kicker"></p>
+            <h1 id="research-title"></h1>
+            <p id="research-caption" class="subtitle"></p>
+          </div>
+          <button type="button" class="secondary" id="switch-library"></button>
+        </header>
+        <p id="research-notice" class="notice" role="status"></p>
+        <div id="research-body"></div>
       </section>
     </main>
     <dialog id="editor" aria-labelledby="form-title">
@@ -280,6 +340,11 @@
             data-placeholder="Page 4, paragraph 2"
         /></label>
         <div id="extra-quotes" hidden></div>
+        <details id="study-details">
+          <summary data-en="Research fields for comparison">
+            研究要点 · 用于论文对比
+          </summary>
+        </details>
         <label
           ><span data-en="Reading notes">读后笔记</span
           ><textarea
