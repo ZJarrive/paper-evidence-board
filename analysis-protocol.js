@@ -61,7 +61,7 @@ function items(list, max = 3) {
 }
 // Prose cannot add bracketed references outside the row's verified sources.
 // Original quotes may contain their own reference numbers and remain verbatim.
-function interpretation(text, refs) {
+export function interpretation(text, refs) {
   const value = line(text);
   for (const [, group] of value.matchAll(
     /[\[【]\s*(S\d+(?:\s*[,，、]\s*S\d+)*)\s*[\]】]/gi,

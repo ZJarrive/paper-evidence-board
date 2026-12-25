@@ -11,6 +11,8 @@ body:
     attributes:
       label: 使用场景 / Workflow
       options:
+        - 文献发现、库内推荐与 Crossref 检索 / Discovery and related work
+        - 选题可行性与模型复核 / Feasibility and model review
         - PDF 阅读与摘录 / PDF excerpts
         - 论文检索与本机索引 / Search and PDF indexing
         - 语义与混合检索 / Semantic and hybrid ranking
@@ -39,6 +41,8 @@ body:
     attributes:
       label: 想完成的任务与实际体验 / What were you trying to do, and how did it go?
       description: |
+        反馈[文献发现](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover)时可提供公开检索词、年份和期望命中的题录。反馈[可行性](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&plan=1)时请用虚构方案编号和核对项说明状态差异，勿粘贴私人说明。
+        For discovery, share public keywords, year and expected records. For feasibility, use a fictional proposal ID and checklist item to explain the expected and actual states. Omit private notes.
         反馈[阅读报告](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report)时，请注明本机规则、手动或直连模式。哪一步、哪个来源或缺口编号需要改进？导出的核对状态符合预期吗？
         For reading reports, include the mode (local rules, manual or direct), step and relevant source or gap ID. Did the exported checklist match your selections?
       placeholder: 可用三篇虚构样例描述问题、期望的出处和实际命中。 Try the three sample papers and compare expected and actual sources.

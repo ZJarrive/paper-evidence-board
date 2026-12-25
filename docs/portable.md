@@ -12,11 +12,17 @@ node server.js
 
 在[三篇虚构样例](http://127.0.0.1:4180/?demo=1)中试用检索问答、论文对比与引用图谱。点击「查看核对示例」仅展示预写练习。点击来源编号可回到原文。引文匹配后仍需检查时间、单位和推断。
 
+打开[文献发现](http://127.0.0.1:4180/?demo=1&view=discover)，选择起点文献，查看本机按题名、标签和引用关系给出的推荐。点「试用检索词」填入 `retrieval practice memory`。确认关键词和可选的起始年份后，点「查找在线论文」或按回车，向 Crossref 提交这些字段，最多获取 10 条候选题录。样例只供浏览，个人库可勾选后点「加入待读清单」。
+
 进入[文献综述](http://127.0.0.1:4180/?demo=1&view=review)查看摘录与来源，或用[主题图谱](http://127.0.0.1:4180/?demo=1&view=topics)对照文献。向量模型已包含在发行包里，语义检索不需要 API 密钥。
 
 打开[论文阅读报告](http://127.0.0.1:4180/?demo=1&view=report)。在「证据与贡献」点 S1、S2 对照第 7 天和第 30 天的原文。在「研究缺口」看 G1 需要回查哪些测量条件，再到「创新方案」看 G1 的验证设计与反驳条件。缺口只针对所选摘录，请核对全文并检索相关工作。用自己的文献时选 1–5 篇，每篇一段。更新读者核对记录后，可导出 Markdown 或打印版 HTML。
 
 默认报告在本机按规则生成，不向模型发送内容。也可展开「分步使用其他模型」，自行提交每一步的提示词，再粘贴 JSON 回答进行核对。仅向可信服务提供有权分享的材料。
+
+在[选题可行性](http://127.0.0.1:4180/?demo=1&view=report&plan=1)选择 G1，填写数据与授权、方法与判据、时间与资源、相关工作四项核对说明。可在面板内查找在线论文并记入 DOI，还需补充具体差异。清空报告前请单独导出可行性 Markdown。
+
+配置模型后，点「模型复核」会额外发起一次可能收费的请求。服务商将收到问题、所选方案与缺口、对应引文及编号、四项核对状态与说明和固定指令。请勿填写私密信息。模型提供风险提示、引文和下一步建议，由读者判断可行性。
 
 本机版和在线版使用各自的浏览器存储。迁移资料时，在原页面导出 JSON 备份，在新页面导入。备份包含研究要点和引用记录。原始 PDF 与可选的本机页文本索引不随备份保存，迁移后请在「检索问答」中重新关联 PDF。
 
@@ -28,7 +34,13 @@ Extract the entire folder. With Node.js 24 installed, run `node server.js` in th
 
 The bundled Chinese BGE encoder, topic network and extractive reviews work without API keys. Model and runtime notices are in `dist/model/notices/` and `dist/model/tokenizers-license.txt`.
 
+In [Discover](http://127.0.0.1:4180/?demo=1&view=discover), choose a starting paper for local title, tag and citation matches. **Try keywords** fills in `retrieval practice memory`. **Search Crossref** or Enter sends the displayed query and optional start year for up to ten records. The demo is read-only. In your own library, select records and click **Save to library**.
+
 Try the [reading report](http://127.0.0.1:4180/?demo=1&view=report). Follow S1 and S2 to check timing, then follow G1 from **Open questions** to **Proposals**. Verify the full papers and prior work. Choose one passage each from 1–5 papers, update the reader checklist and export Markdown or printable HTML. Local rules run without model calls. You can also copy prompts and check each JSON reply manually.
+
+Check [proposal G1](http://127.0.0.1:4180/?demo=1&view=report&plan=1) for data access, methods, resources and prior work. Search Crossref within the panel, record a DOI and explain how the studies differ. Export the separate feasibility Markdown before clearing the report.
+
+Optional model review sends the question, proposal, gap, corresponding quotes and IDs, four statuses and notes, and fixed instructions in one extra potentially billable request. Omit private details. Review the cited risks and suggested next steps before deciding whether to proceed.
 
 Direct AI is optional. Before startup set `DEEPSEEK_API_KEY` or both `OPENAI_API_KEY` and `OPENAI_MODEL` in the process environment. **AI analysis** runs up to three potentially billable requests to the same model per report run. Prompts include your question, selected passages and IDs, task instructions and checked earlier steps. Share only authorized material. Resuming a stopped run may cost extra. Set `PAPER_AI=off` to disable direct requests. Do not expose the local server to the internet.
 

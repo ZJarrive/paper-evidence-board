@@ -19,6 +19,7 @@ import {
   stageLabel,
 } from "./report-data.js";
 import { reportFile, sections, scopeNote } from "./report-export.js";
+import { feasibilityView } from "./feasibility-ui.js";
 
 function explanation(error) {
   const messages = {
@@ -180,6 +181,7 @@ export function report({
     feedback,
   );
   body.append(toolbar, layout);
+  let plan;
   let selected = [],
     done = {},
     kind = "",
@@ -231,6 +233,8 @@ export function report({
     controller = null;
   }
   function clearReport() {
+    plan?.destroy();
+    plan = null;
     done = {};
     kind = "";
     active = 0;
@@ -441,6 +445,26 @@ export function report({
     manual.hidden = busy || !ready();
     manualStep();
     const head = row(make("h2", t("分析过程", "Analysis")));
+    if (done.design) {
+      plan ??= feasibilityView({
+        body,
+        demo,
+        done,
+        selected,
+        question: topic.value.trim(),
+        download,
+        jump,
+      });
+      plan.configure(provider);
+      head.append(
+        button(
+          t("选题可行性 ↓", "Feasibility ↓"),
+          plan.open,
+          "secondary",
+          "plan-open",
+        ),
+      );
+    }
     if (kind) head.append(make("span", method(), "source-count"));
     const steps = make("div", undefined, "report-steps");
     for (const [i, key] of stages.entries()) {
@@ -563,16 +587,29 @@ export function report({
     );
     right.append(footer);
   }
-  signal.addEventListener("abort", abort, { once: true });
+  signal.addEventListener(
+    "abort",
+    () => {
+      abort();
+      plan?.destroy();
+    },
+    { once: true },
+  );
   topic.oninput = reset;
   manual.ontoggle = manualStep;
   reset();
   if (ready()) generateLocal();
+  if (demo && new URLSearchParams(location.search).get("plan") === "1") {
+    requestAnimationFrame(() => {
+      if (!signal.aborted) plan?.open();
+    });
+  }
   if (local)
     post("options", {}, signal)
       .then((opts) => {
         if (signal.aborted || !opts.provider) return;
         provider = opts.provider + " · " + opts.model;
+        plan?.configure(provider);
         info.textContent =
           t(
             "本机报告不发送数据。模型分析会向 ",

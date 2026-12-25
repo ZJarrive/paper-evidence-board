@@ -34,6 +34,14 @@ Use the [fictional report](https://zjarrive.github.io/paper-evidence-board/?demo
 
 Extend the report unit and browser tests using mocked replies. Cover mismatched quotations, unknown IDs, incorrect proposal links, stopping and explicit resumption. Confirm that failures prevent further requests and that changing evidence invalidates the old export.
 
+## 文献发现与可行性 / Discovery and feasibility
+
+用[文献发现](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover)的起点文献复现推荐问题。修改[排序](tests/discovery.test.js)或[检索流程](tests/discovery.spec.js)时，模拟 Crossref 响应，检查库内推荐不联网、切换检索词后丢弃旧结果、样例隔离和勾选去重。请用公开检索词反馈问题。
+
+用[方案 G1](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&plan=1)复核[判定规则](tests/feasibility.test.js)。检查仅记 DOI 时相关工作仍待核对，存在阻碍时优先处理阻碍。模拟单次模型复核，验证引文与所选方案对应，模型建议不改写读者状态。不要提交私人核对说明。
+
+Reproduce ranking issues with a sample starting paper and public keywords. Mock Crossref. Test local recommendations without network access, stale responses, demo isolation, duplicate handling and selective import. Use G1 to check that a DOI alone leaves prior work open and blocked items take priority. Mock the optional model review and verify that cited advice leaves the reader’s statuses unchanged.
+
 ## 版本发布 / Releases
 
 GitHub Pages 以 GitHub Actions 为发布源。主分支通过测试后只上传 `dist/`。新增网页依赖时更新 [build.js](build.js) 的文件列表和相应许可证。

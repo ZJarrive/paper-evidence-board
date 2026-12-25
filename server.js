@@ -2,6 +2,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { analysisPrompt, checkStage } from "./analysis-protocol.js";
+import { planPrompt, checkPlan } from "./feasibility-protocol.js";
 import { prompt, synthesisPrompt } from "./evidence.js";
 
 const types = {
@@ -39,7 +40,12 @@ async function payload(req) {
   let length = 0;
   for await (const chunk of req) {
     length += chunk.length;
-    if (length > (req.url.split("?")[0] === "/api/analyze" ? 96000 : 32000))
+    if (
+      length >
+      (["/api/analyze", "/api/feasibility"].includes(req.url.split("?")[0])
+        ? 96000
+        : 32000)
+    )
       throw new Error("oversize");
     chunks.push(chunk);
   }
@@ -104,16 +110,20 @@ export function appServer(env = process.env, request = fetch) {
         }
       }
       const analysis = path === "/api/analyze";
+      const plan = path === "/api/feasibility";
       const multi = path === "/api/synthesize";
-      if (!analysis && !multi && path !== "/api/ask") return send(404, {});
+      if (!analysis && !multi && !plan && path !== "/api/ask")
+        return send(404, {});
       if (!provider) return send(503, {});
       let content;
       try {
-        content = analysis
-          ? analysisPrompt(input)
-          : multi
-            ? synthesisPrompt(input)
-            : prompt(input);
+        content = plan
+          ? planPrompt(input)
+          : analysis
+            ? analysisPrompt(input)
+            : multi
+              ? synthesisPrompt(input)
+              : prompt(input);
       } catch {
         return send(400, {});
       }
@@ -157,9 +167,11 @@ export function appServer(env = process.env, request = fetch) {
         const reply = (await r.json()).choices?.[0]?.message?.content;
         if (typeof reply !== "string" || !reply.trim() || reply.length > 12000)
           return send(502, {});
-        if (analysis) {
+        if (analysis || plan) {
           try {
-            return send(200, { result: checkStage(input, reply) });
+            return send(200, {
+              result: plan ? checkPlan(input, reply) : checkStage(input, reply),
+            });
           } catch (error) {
             return send(422, { error: error.message });
           }

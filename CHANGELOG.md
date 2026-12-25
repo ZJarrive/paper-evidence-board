@@ -1,5 +1,13 @@
 # 更新记录 / Changelog
 
+## v0.6.0
+
+- [文献发现](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover)按题名、标签和引用关系在库内推荐论文。主动检索时才会向 Crossref 发送检索词和所填年份，最多取 10 条候选题录。样例仅浏览，个人库勾选后可导入。
+- [选题可行性](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&plan=1)可按方案记录数据授权、方法判据、时间资源与相关工作。可检索并记入 DOI，补充差异说明，单独导出 Markdown。
+- 可选「模型复核」每次额外发送一次请求，可能收费。问题、方案、缺口、相关引文及编号、四项状态与说明会随指令发送给模型服务商。请先去除隐私信息，由读者判断是否开展试验。
+- Discover related work locally or request up to ten Crossref records. Record feasibility checks for a proposal and export Markdown. Optional model review sends the proposal, evidence and checklist notes in one additional potentially billable call. The reader decides whether to proceed.
+- Extract the prebuilt ZIP and run `node server.js` with Node.js 24. See the [English guide](https://github.com/ZJarrive/paper-evidence-board/tree/v0.6.0#english).
+
 ## v0.5.0
 
 - 用[三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report)试读报告。点 S1、S2 核对测量时间，沿 G1 从研究缺口查到验证方案。每份报告可选 1–5 篇文献，每篇一段，也可从检索或综述带入所选原文。

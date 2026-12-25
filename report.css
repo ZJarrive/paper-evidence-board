@@ -118,9 +118,6 @@
   }
 }
 @media (max-width: 590px) {
-  .research-nav button[data-mode="report"] {
-    grid-column: 1/-1;
-  }
   #research .report-step {
     padding: 8px 6px;
     font-size: 13px;

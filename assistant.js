@@ -8,7 +8,7 @@ export async function post(path, data, signal) {
     signal,
     body: JSON.stringify(data),
   });
-  if (response.status === 422 && path === "analyze")
+  if (response.status === 422 && (path === "analyze" || path === "feasibility"))
     throw new Error((await response.json()).error);
   if (!response.ok)
     throw new Error(response.status === 429 ? "busy" : "service");

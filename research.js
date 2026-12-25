@@ -18,8 +18,17 @@ import { citations } from "./citations.js";
 import { review } from "./review.js";
 import { topics } from "./topics.js";
 import { report } from "./report.js";
+import { discover } from "./discovery.js";
 
 const views = {
+  discover: [
+    "LITERATURE DISCOVERY",
+    ["文献发现", "Discover papers"],
+    [
+      "从一篇文献出发，查找相关工作。核对题录后加入待读清单。",
+      "Find related work from a starting paper and save selected records to read.",
+    ],
+  ],
   report: [
     "READING REPORT",
     ["论文阅读报告", "Reading report"],
@@ -96,6 +105,7 @@ export function initResearch(api) {
     mode = view;
     demo = sample;
     const url = new URL(location.href);
+    url.searchParams.delete("plan");
     if (sample) {
       url.searchParams.set("demo", "1");
       url.searchParams.set("view", view);
@@ -138,7 +148,7 @@ export function initResearch(api) {
     el("switch-library").textContent = demo
       ? t("切换到我的文献", "Use my papers")
       : t("试用三篇样例", "Try sample papers");
-    if (!papers.length) {
+    if (!papers.length && mode !== "discover") {
       body.append(
         blank(
           t("先添加一篇文献", "Add a paper to begin"),
@@ -183,13 +193,20 @@ export function initResearch(api) {
       }
       body.append(group);
     }
-    ({ search: knowledge, map: citations, compare, review, topics, report })[
-      mode
-    ](context);
+    ({
+      discover,
+      search: knowledge,
+      map: citations,
+      compare,
+      review,
+      topics,
+      report,
+    })[mode](context);
   }
   for (const b of choices)
     b.addEventListener("click", () => {
-      if (mode === "report" && b.dataset.mode === mode) return;
+      if ((mode === "report" || mode === "discover") && b.dataset.mode === mode)
+        return;
       navigate(b.dataset.mode);
     });
   el("switch-library").addEventListener("click", () => navigate(mode, !demo));

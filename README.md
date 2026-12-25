@@ -4,7 +4,19 @@
 
 把论文里的每一条判断连回原句和页码。直接在浏览器中打开 PDF，收集多段摘录，比较模型回答和原文，再决定哪些内容进入笔记。无需注册。点击 **English** 切换界面。
 
-[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.5.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.5.0/paper-evidence-board-v0.5.0.zip)
+[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.6.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.6.0/paper-evidence-board-v0.6.0.zip)
+
+## 找到相关工作，核对选题可行性
+
+[文献发现](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover) · [试评方案 G1](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&plan=1) · [查看可行性记录样例](docs/feasibility.md)
+
+1. 选择起点文献，看看库内推荐的理由。题名、标签命中和直接引用关系都在浏览器中匹配。点 **试用检索词** 填入 `retrieval practice memory`，可自行修改并填写起始年份。
+2. 点 **查找在线论文** 或按回车才会向 Crossref 发送框内检索词和所填年份，最多返回 10 条候选题录。请勿输入私密信息。样例模式仅供浏览。使用个人库时，勾选所需条目并点 **加入待读清单**，保存题名、作者、年份和 DOI。引用前请查阅原文。
+3. 完成阅读报告后，在 **选题可行性** 里选择 G1 等方案，逐项记录数据与授权、方法与判据、时间与资源、相关工作的核对依据。可在面板中检索 Crossref，点 **将 DOI 记入核对说明**，再补充与现有研究的具体差异。仅有 DOI 时仍待核对。四项依据齐备后可先做小规模试验。清空报告前请单独导出可行性 Markdown。
+
+配置了模型的本机版可点 **模型复核**，每次额外发起一次可能收费的请求。服务商会收到研究问题、所选方案及缺口、相关引文及编号、四项状态与说明和固定指令。请先移除隐私信息。模型结合引文提示风险、下一步行动和暂停条件，可行性由读者判断。
+
+![按起点文献查看相关工作和推荐依据](docs/discover.png)
 
 ## 论文阅读报告
 
@@ -138,7 +150,7 @@
 
 - 支持 UTF-8 BibTeX 文件与粘贴文本。提取标题、作者、年份、DOI、URL 和关键词。常用的花括号、双引号、数字和嵌套标题均可解析。含有未展开的字符串宏、缺少标题或格式异常的条目请在预览中检查，复杂 LaTeX 命令可能保留原样。
 - 两条记录都有 DOI 时比较规范化后的 DOI。否则以规范化标题和相同的非空年份检查重复。批量导入跳过可能重复的条目，手动建立卡片时可以选择单独保存。
-- 点击「补全信息」或「查找 Crossref 引用」才会向 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) 查询当前 DOI。补全只填空白字段。可用 `10.1038/nature14539` 和 `10.1038/323533a0` 建立两张卡，选择前者为中心文献，查找后者。元数据可能不完整，没有匹配时可以手动记录。已关联文献的 DOI 发生变化时，图谱会提示复核。
+- 点击「补全信息」或「查找 Crossref 引用」会向 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) 查询当前 DOI。补全只填空白字段。可用 `10.1038/nature14539` 和 `10.1038/323533a0` 建立两张卡，选择前者为中心文献，查找后者。元数据可能不完整，没有匹配时可以手动记录。已关联文献的 DOI 发生变化时，图谱会提示复核。
 - 卡片保存在当前浏览器的本地存储中。换浏览器或清理数据前请下载 JSON 备份。恢复时按记录编号合并，保留更新时间较晚的记录。Markdown 用于阅读和写作。
 
 ## 本地运行与测试 / Run and test
@@ -174,6 +186,14 @@ npm run build
 
 Open the [live library](https://zjarrive.github.io/paper-evidence-board/) and choose **English**. Your existing cards, quotations and reading states stay intact.
 
+### Find related papers and assess a proposal
+
+Open [Discover](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover). Pick a starting paper to see local matches by title, tag and citation links. **Try keywords** fills in `retrieval practice memory`. Edit the terms and optionally set a start year. Only **Search Crossref** or Enter sends those fields to Crossref for up to ten records. The demo is read-only. In your own library, check the records you want and click **Save to library**. Read the original papers before citing them.
+
+In the [G1 feasibility check](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&plan=1), document data access, methods and criteria, time and resources, and prior work. Search Crossref in the panel and record a DOI alongside the specific differences you found. A DOI alone leaves the check open. Export the [separate Markdown record](docs/feasibility.md) before clearing the report.
+
+On a configured local server, **AI review** makes one additional potentially billable call. The provider receives the question, selected proposal and gap, related quotations and IDs, all four statuses and notes, and fixed instructions. Omit sensitive information. Check the cited risk, next step and stopping condition before deciding whether to proceed.
+
 ### Reading reports
 
 Open the [fictional reading report](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report). Under **Evidence**, follow S1 and S2 to compare day 7 and day 30. S3 gives no delay. In **Open questions**, check G1 before concluding that the difference faded over time. Were the same learners followed? In **Proposals**, find G1 again to see a matched follow-up study and a result that would weaken the hypothesis.
@@ -192,7 +212,7 @@ Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo
 
 **Search modes** include default BM25, on-device BGE semantic search and reciprocal rank fusion. The first vector search loads about 39 MB from the app’s host. The model is optimized for Chinese. Semantic ranking uses a cosine floor of 0.50. Above 160 passages, semantic-only mode falls back to keywords and hybrid mode reranks up to 160 keyword candidates. Filter by tag to narrow the search. No remote inference is needed for search.
 
-[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.5.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.5.0/paper-evidence-board-v0.5.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
+[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.6.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.6.0/paper-evidence-board-v0.6.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
 
 - **Search & ask** ranks excerpts and optional PDF page text in a Web Worker. Notes and drafts stay outside retrieval. Confirm 1–5 passages and check a model response, or try **See a worked example** with no model call. Select a source ID to locate the exact quotation. The third sample reports a transfer score without a delay interval. Check any claims about timing even if every quotation matches.
 - **Compare** puts 2–4 papers side by side with separate rows for methods, findings, limitations, quotations and notes. Export the table in Markdown.

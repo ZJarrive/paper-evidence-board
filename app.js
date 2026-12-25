@@ -15,6 +15,7 @@ import {
   getDoi,
   referenceURL,
   crossrefFields,
+  duplicateIndex,
   findDuplicate,
   previewBibtex,
 } from "./references.js";
@@ -777,6 +778,26 @@ initZotero(
 );
 const research = initResearch({
   papers: () => papers,
+  addWorks(records) {
+    const index = duplicateIndex(papers);
+    const additions = [];
+    for (const { title, authors, year, link } of records) {
+      const card = normalize({ title, authors, year, link });
+      if (!getDoi(card.link) || index.find(card)) continue;
+      index.add(card);
+      additions.push(card);
+    }
+    if (!additions.length) return false;
+    return commit(
+      [...papers, ...additions],
+      t(
+        "已添加 " + additions.length + " 篇待阅读文献。请核对题录并补充原文。",
+        "Added " +
+          additions.length +
+          " to your reading list. Verify the metadata and add passages.",
+      ),
+    );
+  },
   commit,
   download,
   edit: openEditor,
