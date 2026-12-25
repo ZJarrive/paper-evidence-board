@@ -2,6 +2,7 @@ import { t } from "./locale.js";
 import { compact } from "./evidence.js";
 import { assess } from "./feasibility.js";
 import { getDoi } from "./references.js";
+import { resultsText } from "./experiment-report.js";
 
 const links =
   /(?:https?:\/\/|file:\/\/|ftp:\/\/|\/\/|www\.)[^\s<>"'，。；！？]+/giu;
@@ -225,7 +226,14 @@ export function schedule(weeks) {
   });
 }
 
-export function manuscript(input, checks, draft, demo = false, completed = []) {
+export function manuscript(
+  input,
+  checks,
+  draft,
+  demo = false,
+  completed = [],
+  experiment,
+) {
   const { question, idea, gap } = input;
   if (![1, 2, 3].includes(idea.gap)) throw Error("invalid");
   const phases = schedule(draft.weeks);
@@ -320,11 +328,22 @@ export function manuscript(input, checks, draft, demo = false, completed = []) {
         field(t("引言", "Introduction"), "intro"),
         field(t("方法", "Methods"), "methods"),
         item(
-          t("结果", "Results"),
-          t(
-            "待填写。仅在取得并核实数据后报告实际分析样本、估计值和不确定性。",
-            "To complete after verification. Report the analyzed sample, estimates and uncertainty.",
-          ),
+          experiment
+            ? t("结果草稿 · 待核对", "Results draft · Verify")
+            : t("结果", "Results"),
+          experiment
+            ? resultsText(experiment) +
+                " " +
+                t(
+                  "请按原始表格核对设计、纳入行与单位。",
+                  "Verify the design, included rows and units against the original table.",
+                ) +
+                " SHA-256 " +
+                experiment.hash
+            : t(
+                "待填写。仅在取得并核实数据后报告实际分析样本、估计值和不确定性。",
+                "To complete after verification. Report the analyzed sample, estimates and uncertainty.",
+              ),
         ),
         item(
           t("讨论", "Discussion"),

@@ -1,0 +1,235 @@
+.lab-layout {
+  display: grid;
+  grid-template-columns: minmax(286px, 0.74fr) minmax(0, 1.8fr);
+  gap: 18px;
+  min-width: 0;
+  align-items: start;
+}
+.lab-side,
+.lab-report,
+.lab-groups {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.lab-side .research-row {
+  gap: 8px;
+}
+.lab-side .research-row a {
+  color: var(--green);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.lab-side .research-row > button:not(.text-action) {
+  flex: 1 1 auto;
+  padding: 9px 12px;
+}
+.lab-side .research-row a + button {
+  margin-left: auto;
+}
+#lab-status,
+#lab-warning {
+  color: #933322;
+}
+.lab-layout :is(.help, .lab-name):empty,
+.lab-audit:empty {
+  display: none;
+}
+.lab-layout label:not(.lab-check) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.lab-layout .lab-check {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.lab-check input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.lab-groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#lab-results > .research-row:first-child,
+.lab-report h2 + .text-action {
+  justify-content: space-between;
+}
+.lab-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-metrics > div {
+  padding: 14px;
+  border-radius: 10px;
+  color: var(--muted);
+  background: #f2f6f4;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  font-size: 13px;
+}
+.lab-metrics > div:nth-child(2) {
+  background: #e7f2ed;
+}
+.lab-metrics strong {
+  color: var(--ink);
+  font-size: clamp(18px, 1.68vw, 26px);
+  line-height: 1.32;
+}
+.lab-metrics .help {
+  font-size: 12px;
+}
+.lab-chart {
+  overflow: auto;
+  border-block: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.lab-chart svg {
+  width: 100%;
+  max-height: 440px;
+  height: auto;
+  display: block;
+  margin: auto;
+}
+.lab-chart svg:nth-child(2) {
+  display: none;
+}
+#lab-md {
+  margin-left: auto;
+}
+.lab-table {
+  overflow: auto;
+  scrollbar-width: thin;
+  font-size: 13px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.lab-table:focus-visible {
+  outline: 2px solid #e0ab63;
+}
+.lab-table table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.lab-table :is(th, td) {
+  padding: 11px 12px;
+  text-align: right;
+  max-width: 300px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lab-table td,
+.lab-table th {
+  border-bottom: 1px solid var(--line);
+}
+.lab-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.lab-table :is(td, th):first-child {
+  text-align: left;
+}
+.lab-table th {
+  background: #f5f7f6;
+  color: var(--muted);
+  font-weight: 600;
+}
+#lab-text,
+#write-results p {
+  line-height: 1.85;
+  font-variant-numeric: tabular-nums;
+}
+#lab-results .source-count {
+  white-space: normal;
+}
+#lab-inspect[open] .research-row {
+  gap: 5px;
+  font-size: 12px;
+}
+#research #lab-inspect button {
+  font-size: 12px;
+  padding: 7px;
+}
+#lab-inspect .lab-check {
+  flex-basis: 100%;
+}
+#write-results .research-row {
+  justify-content: flex-start;
+}
+#write-results h2 {
+  margin-right: auto;
+}
+@media (max-width: 1140px) and (min-width: 961px) {
+  .lab-metrics > div {
+    padding: 10px;
+  }
+  .lab-layout .research-panel {
+    padding: 14px;
+  }
+  .lab-layout {
+    gap: 12px;
+  }
+}
+@media (max-width: 960px) {
+  .lab-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .lab-audit {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 620px) {
+  .lab-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-layout .research-panel {
+    padding: 14px;
+    gap: 11px;
+  }
+  .lab-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .lab-metrics > div:first-child {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lab-metrics > div {
+    padding: 10px;
+  }
+  .lab-layout select {
+    font-size: 16px;
+  }
+  .lab-chart svg:first-child {
+    display: none;
+  }
+  .lab-chart svg:nth-child(2) {
+    display: block;
+  }
+  #lab-results .research-row {
+    gap: 6px;
+  }
+  #research #lab-results button {
+    padding: 8px 10px;
+  }
+}

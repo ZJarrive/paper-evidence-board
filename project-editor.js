@@ -244,6 +244,10 @@ export function projectEditor({
   );
   return {
     element,
+    openLab() {
+      commit();
+      if (!failed && record) navigate("lab", demo, record.id);
+    },
     canReset,
     change: () => commit(),
     switchDraft: () => {

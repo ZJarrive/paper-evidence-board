@@ -49,6 +49,7 @@ export function feasibilityView({
       checks: structuredClone(prior?.checks || {}),
       values: prior?.values ? { ...prior.values } : null,
       phases: prior ? [...prior.phases] : Array(4).fill(false),
+      experiment: prior?.experiment,
       applied: Object.fromEntries(
         (prior?.assisted || []).map((key) => [key, { edited: true }]),
       ),

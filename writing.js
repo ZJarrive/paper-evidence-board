@@ -3,6 +3,7 @@ import { button, field, panel, row, select, status } from "./research-ui.js";
 import { post } from "./assistant.js";
 import { createDraft, manuscript, schedule } from "./manuscript-data.js";
 import { manuscriptFile, inlineCitations } from "./manuscript-export.js";
+import { resultsText } from "./experiment-report.js";
 import {
   writingRequest,
   writingPrompt,
@@ -160,8 +161,8 @@ export function writingView({
     make("h2", t("论文草稿", "Manuscript draft")),
     help(
       t(
-        "用 [S1] 等编号引用可定位的原文。结果与讨论留待取得数据后填写。",
-        "Cite located excerpts with IDs such as [S1]. Complete results and discussion once you have data.",
+        "用 [S1] 等编号引用可定位的原文。使用结果草稿前，请核对数据与研究设计。",
+        "Cite located excerpts with IDs such as [S1]. Verify data and study design before using results.",
       ),
     ),
     paragraphs,
@@ -185,7 +186,66 @@ export function writingView({
       ),
     ),
   );
-  box.append(project.element, setup, bar, advice.element, grid);
+  const resultPanel = panel();
+  resultPanel.id = "write-results";
+  function showResults() {
+    const actions = row(
+      make("h2", t("实验结果", "Experimental results")),
+      button(
+        t("分析数据", "Analyze data"),
+        project.openLab,
+        "secondary",
+        "write-lab",
+      ),
+    );
+    resultPanel.replaceChildren(actions);
+    if (!draft.experiment) {
+      resultPanel.append(
+        help(
+          t(
+            "导入 CSV 或 Excel 计算统计量。进入分析页时会保存当前项目。",
+            "Import CSV or Excel to compute statistics. Opening the analysis saves this project.",
+          ),
+        ),
+      );
+      return;
+    }
+    const remove = button(
+      t("移除摘要", "Remove summary"),
+      () => {
+        if (
+          !confirm(
+            t(
+              "移除当前方案的统计摘要？已保存的版本不受影响。",
+              "Remove this proposal’s summary? Saved versions will remain.",
+            ),
+          )
+        )
+          return;
+        delete draft.experiment;
+        project.change();
+        showResults();
+        refresh();
+      },
+      "text-action",
+      "write-remove-result",
+    );
+    actions.append(remove);
+    resultPanel.append(
+      make(
+        "b",
+        t(
+          "待核对 · 只保存摘要，请保留原始文件",
+          "Verify · Only the summary was saved. Keep the original file.",
+        ),
+        "project-caution",
+      ),
+      make("p", resultsText(draft.experiment)),
+      help("SHA-256 · " + draft.experiment.hash),
+    );
+  }
+  showResults();
+  box.append(project.element, setup, bar, resultPanel, advice.element, grid);
   body.append(box);
   let doc;
   function apply(key, value) {
@@ -264,7 +324,14 @@ export function writingView({
     md.disabled = tex.disabled = !doc;
   }
   function updatePreview() {
-    doc = manuscript(input, checks, values, demo, draft.phases);
+    doc = manuscript(
+      input,
+      checks,
+      values,
+      demo,
+      draft.phases,
+      draft.experiment,
+    );
     const assisted = Object.keys(applied);
     if (assisted.length) {
       doc.notice +=

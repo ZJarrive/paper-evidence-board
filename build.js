@@ -53,6 +53,14 @@ for (const file of [
   "project-editor.js",
   "project-data.js",
   "projects.css",
+  "experiment-ui.js",
+  "experiment-input.js",
+  "experiment-xlsx.js",
+  "experiment-stats.js",
+  "experiment-report.js",
+  "experiment-chart.js",
+  "experiment.css",
+  "recall-sample.csv",
   "topics.js",
   "workspace.css",
   "icon.svg",
@@ -61,6 +69,8 @@ for (const file of [
 ]) {
   await cp(file, join(output, file));
 }
+await cp("node_modules/fflate/esm/browser.js", join(output, "fflate.js"));
+await cp("node_modules/fflate/LICENSE", join(output, "fflate-LICENSE.txt"));
 await buildModel(output);
 for (const path of [
   "build/pdf.min.mjs",

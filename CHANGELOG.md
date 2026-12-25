@@ -1,5 +1,13 @@
 # 更新记录 / Changelog
 
+## v0.9.0
+
+- [试用实验分析](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=lab)或[导入自己的表格](https://zjarrive.github.io/paper-evidence-board/?view=lab)。支持 UTF-8 CSV、TSV 和 Excel XLSX，按原始行号核对缺失值、无效数字和其他组。
+- 比较独立两组或同一批对象的前后测，查看描述统计、平均差值、95% 置信区间与双侧 p 值。可下载 SVG、PNG 和 [Markdown 报告](https://github.com/ZJarrive/paper-evidence-board/blob/v0.9.0/docs/experiment.md)。
+- 核对后将结果草稿写入指定方案。替换前自动保存版本。原始表格只在当前页面处理，复算时请重新导入源文件。统计分析无需 API 密钥。
+- [Try the 24 fictional observations](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=lab). Inspect exclusions, compare independent groups with Welch’s test or analyze paired measurements. Download interval plots and a Markdown report. Attach a summary to a proposal and reimport the original file to check reproducibility.
+- Extract the prebuilt ZIP and run `node server.js` with Node.js 24. See the [English guide](https://github.com/ZJarrive/paper-evidence-board/tree/v0.9.0#english).
+
 ## v0.8.0
 
 - 在[计划与写作](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1)中编辑 G1，首次修改自动保存到当前浏览器。到[科研项目](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=projects)继续写作。每份完整报告保留原文和题录、读者核对标记，以及各方案的草稿、四阶段进度和可行性核对说明。

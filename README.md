@@ -4,7 +4,24 @@
 
 把论文里的每一条判断连回原句和页码。直接在浏览器中打开 PDF，收集多段摘录，比较模型回答和原文，再决定哪些内容进入笔记。无需注册。点击 **English** 切换界面。
 
-[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.8.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.8.0/paper-evidence-board-v0.8.0.zip)
+[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.9.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.9.0/paper-evidence-board-v0.9.0.zip)
+
+## 从实验表格到结果草稿
+
+[用 24 条虚构记录试算](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=lab) · [导入自己的数据](https://zjarrive.github.io/paper-evidence-board/?view=lab) · [样例 CSV](recall-sample.csv) · [结果报告](docs/experiment.md) · [区间图](docs/experiment.svg)
+
+![实验分析页展示两组分数变化、均值差和 95% 置信区间](docs/experiment.png)
+
+1. 在侧栏打开 **实验分析**，或从 **计划与写作 → 实验结果 → 分析数据** 进入当前方案。导入 UTF-8 CSV、TSV 或未加密的 Excel `.xlsx`，首行使用不重复的列名。文件上限 4 MB、1 万条观测、64 列。旧版 `.xls` 请先另存为 `.xlsx`。
+2. 选择工作表、分析方法和列。**描述统计** 给出样本量、均值、样本标准差、中位数和范围。**Welch 独立样本 t 检验** 比较不同对象构成的两组。**配对 t 检验** 要求同一对象的两次测量在同一行。两种检验都按 **B 减 A** 计算，报告 95% 置信区间和双侧 p 值。[NIST 检验说明](https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm)
+3. 展开 **核对原始行与排除原因**，按行号检查缺失、无效数字和其他组。空白行跳过，缺失项不补零。确认适用条件、单位和异常值。样本不足或标准误为零时不输出 p 值。未做多重比较校正，分组差异本身不能说明因果。
+4. 下载 SVG、PNG 或 Markdown。核对项目、方案和方向后点 **写入结果草稿**。项目预览、Markdown 和 LaTeX 都会标记 **待核对**。替换前自动保存旧版本。讨论部分留给作者填写。
+
+**样例中的两个问题。** 每组 12 人，每人各测两次，变化值等于第 30 天减第 7 天。比较两组变化值时，检索练习组减重读组为 −1.50 分，95% 置信区间为 [−2.28, −0.72]，p = 0.0007。改选配对检验会合并两组，估计全部 24 人的平均变化，结果为 −0.42 分，p = 0.0961。后者无法回答两组的变化是否不同。所有记录均为虚构教学数据。
+
+**Excel 与复算。** 仅显示可见工作表，隐藏行与筛选掉的行仍参与计算。数值采用底层存储值，例如百分数 35% 读作 0.35。所选列含公式、日期、布尔值或错误单元格时，请先核实并转换成普通数值。工作簿另有解压体积和单元格数量限制，遇到限制可精简表格或导出 CSV。XLSX 解压使用 [fflate](https://github.com/101arrowz/fflate)（MIT）。
+
+计算在浏览器内完成，无需模型。换页或刷新会清除原表。确认写入后，项目和版本保存统计摘要、分析设置、列名、组名、工作表名和文件 SHA-256。分享前请检查这些内容是否敏感。保留原文件，从方案重新进入分析并导入相同文件，系统会恢复选列并对照复算结果。
 
 ## 保存科研项目，接着上次的进度写
 
@@ -27,7 +44,7 @@
 第 7 天和第 30 天的分数来自两篇论文。能据此判断同一批学习者的成绩如何变化吗？点击预览里的 **S1**、**S2** 回查原文。先核对随访对象、任务和评分条件，再决定如何设计后续实验。
 
 1. 在阅读报告中点击 **计划与写作 ↓**。每个方案都有独立草稿。默认安排 8 周，输入 4–52 之间的整数可重新分配四个阶段。
-2. 填写样本和授权范围，明确对照、主要指标与分析方法。编辑引言和方法时可用 `[S1]` 指向原文。找不到编号或位置时请先核对。结果与讨论留待取得并核实数据后填写。
+2. 填写样本和授权范围，明确对照、主要指标与分析方法。编辑引言和方法时可用 `[S1]` 指向原文。找不到编号或位置时请先核对。取得数据后可从 **实验结果** 进入分析，核实结果再写讨论。
 3. 需要排版或分享时导出 Markdown 或 LaTeX。两种格式均保留可行性状态、原文及定位，省略核对说明。请用 XeLaTeX 编译 `.tex` 文件。中文需要 xeCJK 和微软雅黑、宋体、Noto CJK 或 Fandol 字体。
 
 ![虚构样例的四阶段研究计划、实验设计与文稿预览](docs/writing.png)
@@ -216,6 +233,14 @@ npm run build
 
 Open the [live library](https://zjarrive.github.io/paper-evidence-board/) and choose **English**. Your existing cards, quotations and reading states stay intact.
 
+### Analyze experimental data
+
+[Try the fictional study](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=lab) or [open an empty analysis](https://zjarrive.github.io/paper-evidence-board/?view=lab). Choose a UTF-8 CSV, TSV or unencrypted XLSX file with unique headers, up to 4 MB, 10,000 observations and 64 columns. Visible worksheets include hidden and filtered rows. Verify underlying units and replace formulas, dates, booleans and errors in selected columns with checked values.
+
+Inspect excluded rows. Summarize one column, compare independent groups with Welch’s t-test or pair measurements by row. Both comparisons use B minus A, 95% confidence intervals and two-sided p-values without multiplicity adjustment. In the [example](recall-sample.csv), comparing changes between groups gives −1.50 points (95% CI [−2.28, −0.72]). The paired analysis across all participants answers a different question and estimates an average change of −0.42 points.
+
+Export the chart as SVG or PNG and download a Markdown report. From **Plan & write**, choose **Analyze data**, verify the proposal and add the result to the draft. It appears in Markdown and LaTeX with a reminder to check the analysis. Replacing a result saves the prior version. Analysis runs locally without model calls. Navigation clears raw rows. Project backups retain summaries, settings, labels, worksheet name and a SHA-256 fingerprint. Reopen from that proposal and reimport the same file to reproduce the analysis.
+
 ### Save and resume research projects
 
 1. Open [Plan & write](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) in the fictional report. Edit the G1 introduction and mark a phase complete. The first edit starts autosave. Once you see **Saved in this browser**, reload to continue.
@@ -230,7 +255,7 @@ If saving fails, download a project backup from the open report before leaving. 
 
 ### Plan an experiment and draft a paper
 
-[Open the fictional G1 draft](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) and switch to English if needed. Set the duration to 4–52 weeks. Fill in the sample, permissions, comparison, outcome and analysis. Cite located excerpts with `[S1]` in the introduction or methods. Complete results and discussion only after checking real data. Export [Markdown](docs/study-plan.md) or [LaTeX](docs/study-plan.tex) for sharing. Both formats include feasibility status and source locations and omit the checklist notes. Use XeLaTeX with xeCJK and a CJK font for Chinese.
+[Open the fictional G1 draft](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) and switch to English if needed. Set the duration to 4–52 weeks. Fill in the sample, permissions, comparison, outcome and analysis. Cite located excerpts with `[S1]` in the introduction or methods. Use **Analyze data** for a results draft and verify it before writing the discussion. Export [Markdown](docs/study-plan.md) or [LaTeX](docs/study-plan.tex) for sharing. Both formats include feasibility status and source locations and omit the checklist notes. Use XeLaTeX with xeCJK and a CJK font for Chinese.
 
 Check a pasted JSON response or request suggestions from your configured local server. Each click sends one potentially billable request with the question, proposal, gap, linked quotations and IDs, language and instructions. Checklist notes and draft edits stay local. Verify the quoted passage and any flagged numbers in context. Accept or undo suggestions individually. Editing an accepted field manually disables undo for that field. Exports identify model-assisted fields.
 
@@ -260,7 +285,7 @@ Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo
 
 **Search modes** include default BM25, on-device BGE semantic search and reciprocal rank fusion. The first vector search loads about 39 MB from the app’s host. The model is optimized for Chinese. Semantic ranking uses a cosine floor of 0.50. Above 160 passages, semantic-only mode falls back to keywords and hybrid mode reranks up to 160 keyword candidates. Filter by tag to narrow the search. No remote inference is needed for search.
 
-[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.8.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.8.0/paper-evidence-board-v0.8.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
+[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.9.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.9.0/paper-evidence-board-v0.9.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
 
 - **Search & ask** ranks excerpts and optional PDF page text in a Web Worker. Notes and drafts stay outside retrieval. Confirm 1–5 passages and check a model response, or try **See a worked example** with no model call. Select a source ID to locate the exact quotation. The third sample reports a transfer score without a delay interval. Check any claims about timing even if every quotation matches.
 - **Compare** puts 2–4 papers side by side with separate rows for methods, findings, limitations, quotations and notes. Export the table in Markdown.

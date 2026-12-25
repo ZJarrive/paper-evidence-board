@@ -3,6 +3,7 @@ import { stages, checkStage } from "./analysis-protocol.js";
 import { factors } from "./feasibility.js";
 import { suggestionFields } from "./writing-protocol.js";
 import { choicesFor } from "./review-data.js";
+import { readSummary } from "./experiment-stats.js";
 
 export const projectFormat = "paper-evidence-board/project@1";
 export const maxVersions = 5;
@@ -89,6 +90,10 @@ function readSources(values) {
 }
 
 function readDraft(raw) {
+  const experiment =
+    raw.experiment === undefined
+      ? {}
+      : { experiment: readSummary(raw.experiment) };
   const checks = {};
   assert(
     raw.checks && typeof raw.checks === "object" && !Array.isArray(raw.checks),
@@ -109,21 +114,28 @@ function readDraft(raw) {
   );
   if (values === null) {
     assert(!assisted.length);
-    return { checks, phases, values: null, assisted: [] };
+    return { checks, phases, values: null, assisted: [], ...experiment };
   }
   const { weeks, title } = values;
   // An unfinished number is still an edit. The exporter enforces 4–52.
   assert(weeks === null || Number.isFinite(weeks));
   const copy = { weeks, title: string(title, 600) };
   for (const key of draftFields) copy[key] = string(values[key], 4000);
-  return { checks, phases, values: copy, assisted: [...assisted] };
+  return {
+    checks,
+    phases,
+    values: copy,
+    assisted: [...assisted],
+    ...experiment,
+  };
 }
 
 export function captureEdits(drafts, current, checklist) {
   return {
     current,
     reader: checklist.map((c) => c.checked),
-    drafts: drafts.map(({ checks, phases, values, applied }) => ({
+    drafts: drafts.map(({ checks, phases, values, applied, experiment }) => ({
+      ...(experiment ? { experiment: readSummary(experiment) } : {}),
       checks: structuredClone(checks),
       phases: [...phases],
       values: values

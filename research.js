@@ -20,8 +20,17 @@ import { topics } from "./topics.js";
 import { report } from "./report.js";
 import { discover } from "./discovery.js";
 import { projects, storeFor, storageMessage } from "./projects.js";
+import { experiments } from "./experiment-ui.js";
 
 const views = {
+  lab: [
+    "EXPERIMENTAL DATA",
+    ["实验数据分析", "Experimental data"],
+    [
+      "检查数据，比较测量结果，把可复算的统计摘要写入研究方案。",
+      "Inspect your data, compare measurements and add results to a proposal.",
+    ],
+  ],
   projects: [
     "RESEARCH PROJECTS",
     ["科研项目", "Research projects"],
@@ -102,19 +111,23 @@ export function initResearch(api) {
   const params = new URLSearchParams(location.search);
   let demo = params.get("demo") === "1";
   let projectId = location.hash.match(/^#project=([a-f0-9-]{36})$/)?.[1];
-  let mode = projectId
-    ? "report"
-    : demo
-      ? Object.hasOwn(views, params.get("view"))
-        ? params.get("view")
-        : "search"
-      : params.get("view") === "projects"
-        ? "projects"
-        : null;
+  let mode =
+    params.get("view") === "lab"
+      ? "lab"
+      : projectId
+        ? "report"
+        : demo
+          ? Object.hasOwn(views, params.get("view"))
+            ? params.get("view")
+            : "search"
+          : params.get("view") === "projects"
+            ? "projects"
+            : null;
   const body = el("research-body");
   const choices = document.querySelectorAll("[data-mode]");
   let controller;
   const states = [{}, {}];
+  let session = {};
   function bindProject(id) {
     if (projectId === id) return;
     projectId = id;
@@ -123,6 +136,7 @@ export function initResearch(api) {
     history.replaceState(null, "", url);
   }
   function navigate(view, sample = demo, id) {
+    session = {};
     mode = view;
     demo = sample;
     bindProject(id);
@@ -134,7 +148,8 @@ export function initResearch(api) {
       url.searchParams.set("view", view);
     } else {
       url.searchParams.delete("demo");
-      if (view === "projects") url.searchParams.set("view", "projects");
+      if (view === "projects" || view === "lab")
+        url.searchParams.set("view", view);
       else url.searchParams.delete("view");
     }
     if (url.href !== location.href) history.replaceState(null, "", url);
@@ -189,7 +204,11 @@ export function initResearch(api) {
     el("switch-library").textContent = demo
       ? t("切换到我的文献", "Use my papers")
       : t("试用三篇样例", "Try sample papers");
-    if (!papers.length && !saved && !["discover", "projects"].includes(mode)) {
+    if (
+      !papers.length &&
+      !saved &&
+      !["discover", "projects", "lab"].includes(mode)
+    ) {
       body.append(
         blank(
           t("先添加一篇文献", "Add a paper to begin"),
@@ -218,6 +237,8 @@ export function initResearch(api) {
       bindProject,
       saved,
       projectIssue,
+      projectId,
+      session,
     };
     if (mode === "map" || mode === "topics") {
       const group = row();
@@ -238,6 +259,7 @@ export function initResearch(api) {
       body.append(group);
     }
     ({
+      lab: experiments,
       discover,
       projects,
       search: knowledge,
@@ -250,7 +272,10 @@ export function initResearch(api) {
   }
   for (const b of choices)
     b.addEventListener("click", () => {
-      if ((mode === "report" || mode === "discover") && b.dataset.mode === mode)
+      if (
+        ["report", "discover", "lab"].includes(mode) &&
+        b.dataset.mode === mode
+      )
         return;
       navigate(b.dataset.mode);
     });

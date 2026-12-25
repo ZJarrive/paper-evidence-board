@@ -58,6 +58,12 @@ Edit two proposals in the [fictional draft](https://zjarrive.github.io/paper-evi
 
 Extend the project data, storage and browser tests for missing or changed sources, quota errors, damaged records and conflicting edits in separate tabs. Verify that imports create copies in the matching library, sample and personal projects stay separate and library backups exclude projects. Keep real project files out of issues and fixtures.
 
+## 实验分析 / Experimental analysis
+
+修改统计逻辑时，在 `tests/experiment.test.js` 加入可独立复算的参考值，注明样本、方向和参考方法。用 `tests/experiment.spec.js` 核对多工作表、排除行、单位、图表、项目备份和导出。仅使用虚构数据。确认导入文件不会触发外部请求，原始记录不写入项目。
+
+Document independent reference values for the direction, sample size, interval and two-sided test. Cover malformed inputs and missing observations, spreadsheet switching, chart exports, restoring settings, and project isolation. Use fictional records. Check that raw rows stay out of requests and backups.
+
 ## 版本发布 / Releases
 
 GitHub Pages 以 GitHub Actions 为发布源。主分支通过测试后只上传 `dist/`。新增网页依赖时更新 [build.js](build.js) 的文件列表和相应许可证。

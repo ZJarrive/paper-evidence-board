@@ -11,6 +11,7 @@ const types = {
   ".js": "text/javascript",
   ".mjs": "text/javascript",
   ".css": "text/css",
+  ".csv": "text/csv; charset=utf-8",
   ".pdf": "application/pdf",
   ".wasm": "application/wasm",
   ".json": "application/json",

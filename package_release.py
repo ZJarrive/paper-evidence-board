@@ -15,6 +15,7 @@ def package():
     runtime["scripts"] = {"start": "node server.js"}
     public = Path("dist")
     for required in ["index.html", "app.js", "search-worker.js", "pdfjs/LICENSE",
+                     "experiment-ui.js", "fflate.js", "fflate-LICENSE.txt", "recall-sample.csv",
                      "model/model_quantized.onnx", "model/ort-wasm-simd-threaded.wasm",
                      "model/notices/FlagEmbedding.txt"]:
         if not (public / required).is_file():

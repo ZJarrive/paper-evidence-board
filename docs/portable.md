@@ -24,9 +24,17 @@ node server.js
 
 配置模型后，点「模型复核」会额外发起一次可能收费的请求。服务商将收到问题、所选方案与缺口、对应引文及编号、四项核对状态与说明和固定指令。请勿填写私密信息。模型提供风险提示、引文和下一步建议，由读者判断可行性。
 
-打开[计划与写作](http://127.0.0.1:4180/?demo=1&view=report&write=1)，设置 4–52 周的进度，编辑实验设计、引言和方法。用 `[S1]` 回查原文。取得并核实数据后再填写结果与讨论。可导出 Markdown 或 LaTeX。中文 LaTeX 请用 XeLaTeX 编译，需 xeCJK 和中文字体。
+打开[计划与写作](http://127.0.0.1:4180/?demo=1&view=report&write=1)，设置 4–52 周的进度，编辑实验设计、引言和方法。用 `[S1]` 回查原文。从「实验结果」导入表格，核对数据后再写讨论。可导出 Markdown 或 LaTeX。中文 LaTeX 请用 XeLaTeX 编译，需 xeCJK 和中文字体。
 
 写作建议可粘贴 JSON 手动核对。配置模型后，也可点击发送一次可能收费的请求。模型收到问题、所选方案与缺口、对应引文和编号、语言及固定指令。核对说明与手写草稿留在本机。请核对引文、数字与适用条件后逐项采用。导出中保留模型辅助标记。
+
+### 实验分析
+
+[打开 24 行虚构样例](http://127.0.0.1:4180/?demo=1&view=lab)，或在自己的方案点「分析数据」。支持首行有列名的 UTF-8 CSV、TSV 和未加密 XLSX，最多 4 MB、1 万行、64 列。Excel 只列出可见工作表，读取底层数值，含隐藏行和筛选掉的行。选定列中的公式、日期、布尔和错误单元格需先核对并转换。
+
+查看描述统计，选两组独立观测做 Welch 检验，或将同一对象的两次测量放在同一行做配对检验。核对排除行、单位和 B 减 A 的方向。可下载 SVG、PNG 和 Markdown。样例中两组变化值相差 −1.50 分，95% 置信区间为 [−2.28, −0.72]。结果草稿标记为待核对。
+
+分析在本页完成，不调用模型。换页或刷新后需重新导入。确认写入后，项目保留统计摘要、设置、列名、组名、工作表名与文件指纹。替换前保存旧版本。请另存原文件，重新从方案进入并导入同一文件可复算。XLSX 解压组件的许可见 `dist/fflate-LICENSE.txt`。
 
 ### 科研项目与备份
 
@@ -55,6 +63,14 @@ Optional model review sends the question, proposal, gap, corresponding quotes an
 Open [Plan & write](http://127.0.0.1:4180/?demo=1&view=report&write=1). Set a 4–52 week schedule and draft the experiment, introduction and methods. Type `[S1]` to cite an excerpt. Export Markdown or LaTeX for sharing. Compile Chinese with XeLaTeX, xeCJK and a CJK font.
 
 Check a pasted JSON response or send one potentially billable request for writing suggestions. The provider receives the question, proposal, gap, relevant quotes and IDs, language and instructions. Checklist notes and edits stay local. Verify numbers and context before accepting suggestions. Exports identify model-assisted fields.
+
+### Analyze experimental data
+
+[Try the fictional study](http://127.0.0.1:4180/?demo=1&view=lab) or [open an empty analysis](http://127.0.0.1:4180/?view=lab). Choose a UTF-8 CSV, TSV or unencrypted XLSX file with unique headers, up to 4 MB, 10,000 observations and 64 columns. Visible worksheets include hidden and filtered rows. Verify underlying units and replace formulas, dates, booleans and errors in selected columns with checked values.
+
+Inspect excluded rows. Summarize one column, compare independent groups with Welch’s t-test or pair measurements by row. Both comparisons use B minus A, 95% confidence intervals and two-sided p-values without multiplicity adjustment. In the [example](dist/recall-sample.csv), comparing changes between groups gives −1.50 points (95% CI [−2.28, −0.72]). The paired analysis across all participants answers a different question and estimates an average change of −0.42 points.
+
+Export the chart as SVG or PNG and download a Markdown report. From **Plan & write**, choose **Analyze data**, verify the proposal and add the result to the draft. It appears in Markdown and LaTeX with a reminder to check the analysis. Replacing a result saves the prior version. Analysis runs locally without model calls. Navigation clears raw rows. Project backups retain summaries, settings, labels, worksheet name and a SHA-256 fingerprint. Reopen from that proposal and reimport the same file to reproduce the analysis.
 
 ### Research projects and backups
 
