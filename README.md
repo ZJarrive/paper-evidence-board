@@ -4,7 +4,23 @@
 
 把论文里的每一条判断连回原句和页码。直接在浏览器中打开 PDF，收集多段摘录，比较模型回答和原文，再决定哪些内容进入笔记。无需注册。点击 **English** 切换界面。
 
-[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.6.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.6.0/paper-evidence-board-v0.6.0.zip)
+[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.7.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.7.0/paper-evidence-board-v0.7.0.zip)
+
+## 从研究缺口到实验计划
+
+[打开 G1 写作样例](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) · [阅读 Markdown](docs/study-plan.md) · [查看 LaTeX 源文件](docs/study-plan.tex)
+
+第 7 天和第 30 天的分数来自两篇论文。能据此判断同一批学习者的成绩如何变化吗？点击预览里的 **S1**、**S2** 回查原文。先核对随访对象、任务和评分条件，再决定如何设计后续实验。
+
+1. 在阅读报告中点击 **计划与写作 ↓**。每个方案都有独立草稿。默认安排 8 周，输入 4–52 之间的整数可重新分配四个阶段。
+2. 填写样本和授权范围，明确对照、主要指标与分析方法。编辑引言和方法时可用 `[S1]` 指向原文。找不到编号或位置时请先核对。结果与讨论留待取得并核实数据后填写。
+3. **离开报告、刷新、切换语言或更换问题与摘录前请导出。** 草稿仅在当前报告中保留，不随文献库备份保存。Markdown 和 LaTeX 均保留可行性状态、原文及定位，不带核对说明。请用 XeLaTeX 编译 `.tex` 文件。中文需要 xeCJK 和微软雅黑、宋体、Noto CJK 或 Fandol 字体。
+
+![虚构样例的四阶段研究计划、实验设计与文稿预览](docs/writing.png)
+
+**可选写作建议**　展开「获取实验设计与写作建议」可复制提示词，粘贴模型返回的 JSON 进行核对。配置好模型的本机版也可直接发送。每次点击会发起一次可能收费的请求，仅发送问题、所选方案与缺口、对应引文及编号、语言和固定指令。手写草稿和可行性核对说明留在本机。
+
+系统检查所引文字能否在对应摘录中找到，提示建议中未出现在该引文里的阿拉伯数字。数字相同也需核对单位、样本与上下文。每项建议需手动采用，采用后可恢复原文。继续手写修改会关闭该项恢复按钮，避免覆盖新内容。导出时标注使用过模型建议的字段。
 
 ## 找到相关工作，核对选题可行性
 
@@ -186,6 +202,12 @@ npm run build
 
 Open the [live library](https://zjarrive.github.io/paper-evidence-board/) and choose **English**. Your existing cards, quotations and reading states stay intact.
 
+### Plan an experiment and draft a paper
+
+[Open the fictional G1 draft](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) and switch to English if needed. Set the duration to 4–52 weeks. Fill in the sample, permissions, comparison, outcome and analysis. Cite located excerpts with `[S1]` in the introduction or methods. Complete results and discussion only after checking real data. Each proposal retains its own edits in the current report. Export [Markdown](docs/study-plan.md) or [LaTeX](docs/study-plan.tex) before refreshing, leaving the report or changing language, question or evidence. Drafts are excluded from library backups. Use XeLaTeX with xeCJK and a CJK font for Chinese.
+
+Check a pasted JSON response or request suggestions from your configured local server. Each click sends one potentially billable request with the question, proposal, gap, linked quotations and IDs, language and instructions. Checklist notes and draft edits stay local. Verify the quoted passage and any flagged numbers in context. Accept or undo suggestions individually. Editing an accepted field manually disables undo for that field. Exports identify model-assisted fields.
+
 ### Find related papers and assess a proposal
 
 Open [Discover](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover). Pick a starting paper to see local matches by title, tag and citation links. **Try keywords** fills in `retrieval practice memory`. Edit the terms and optionally set a start year. Only **Search Crossref** or Enter sends those fields to Crossref for up to ten records. The demo is read-only. In your own library, check the records you want and click **Save to library**. Read the original papers before citing them.
@@ -212,7 +234,7 @@ Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo
 
 **Search modes** include default BM25, on-device BGE semantic search and reciprocal rank fusion. The first vector search loads about 39 MB from the app’s host. The model is optimized for Chinese. Semantic ranking uses a cosine floor of 0.50. Above 160 passages, semantic-only mode falls back to keywords and hybrid mode reranks up to 160 keyword candidates. Filter by tag to narrow the search. No remote inference is needed for search.
 
-[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.6.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.6.0/paper-evidence-board-v0.6.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
+[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.7.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.7.0/paper-evidence-board-v0.7.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
 
 - **Search & ask** ranks excerpts and optional PDF page text in a Web Worker. Notes and drafts stay outside retrieval. Confirm 1–5 passages and check a model response, or try **See a worked example** with no model call. Select a source ID to locate the exact quotation. The third sample reports a transfer score without a delay interval. Check any claims about timing even if every quotation matches.
 - **Compare** puts 2–4 papers side by side with separate rows for methods, findings, limitations, quotations and notes. Export the table in Markdown.

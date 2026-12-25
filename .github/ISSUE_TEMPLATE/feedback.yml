@@ -13,6 +13,7 @@ body:
       options:
         - 文献发现、库内推荐与 Crossref 检索 / Discovery and related work
         - 选题可行性与模型复核 / Feasibility and model review
+        - 研究计划、写作建议与 LaTeX / Study plans, writing suggestions and LaTeX
         - PDF 阅读与摘录 / PDF excerpts
         - 论文检索与本机索引 / Search and PDF indexing
         - 语义与混合检索 / Semantic and hybrid ranking

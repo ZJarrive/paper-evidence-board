@@ -24,6 +24,10 @@ node server.js
 
 配置模型后，点「模型复核」会额外发起一次可能收费的请求。服务商将收到问题、所选方案与缺口、对应引文及编号、四项核对状态与说明和固定指令。请勿填写私密信息。模型提供风险提示、引文和下一步建议，由读者判断可行性。
 
+打开[研究计划与写作](http://127.0.0.1:4180/?demo=1&view=report&write=1)，设置 4–52 周的进度，编辑实验设计、引言和方法。用 `[S1]` 回查原文。取得并核实数据后再填写结果与讨论。切换方案可保留本页编辑，刷新、更换语言、修改研究问题或摘录、离开报告前请先导出 Markdown 或 LaTeX。草稿不进入文献库备份。中文 LaTeX 请用 XeLaTeX 编译，需 xeCJK 和中文字体。
+
+写作建议可粘贴 JSON 手动核对。配置模型后，也可点击发送一次可能收费的请求。模型收到问题、所选方案与缺口、对应引文和编号、语言及固定指令。核对说明与手写草稿留在本机。请核对引文、数字与适用条件后逐项采用。导出中保留模型辅助标记。
+
 本机版和在线版使用各自的浏览器存储。迁移资料时，在原页面导出 JSON 备份，在新页面导入。备份包含研究要点和引用记录。原始 PDF 与可选的本机页文本索引不随备份保存，迁移后请在「检索问答」中重新关联 PDF。
 
 **可选模型**　若要直接调用模型，在启动前为本机进程配置 `DEEPSEEK_API_KEY`，或配置 `OPENAI_API_KEY` 与支持 JSON Chat Completions 的 `OPENAI_MODEL`。模型提示词包含问题、所选摘录和任务要求，阅读报告还包含来源编号与前序分析。点击「模型分析」后，同一模型分三步处理，完整一轮最多 3 次请求，可能收费。失败或停止时保留已通过检查的步骤，手动继续可能另计费。密钥只放在本机进程环境，不要写入文件。设置 `PAPER_AI=off` 可关闭直接调用。请勿将本机服务转发到公网。
@@ -41,6 +45,10 @@ Try the [reading report](http://127.0.0.1:4180/?demo=1&view=report). Follow S1 a
 Check [proposal G1](http://127.0.0.1:4180/?demo=1&view=report&plan=1) for data access, methods, resources and prior work. Search Crossref within the panel, record a DOI and explain how the studies differ. Export the separate feasibility Markdown before clearing the report.
 
 Optional model review sends the question, proposal, gap, corresponding quotes and IDs, four statuses and notes, and fixed instructions in one extra potentially billable request. Omit private details. Review the cited risks and suggested next steps before deciding whether to proceed.
+
+Open the [study plan](http://127.0.0.1:4180/?demo=1&view=report&write=1). Set a 4–52 week schedule and draft the experiment, introduction and methods. Type `[S1]` to cite an excerpt. Export Markdown or LaTeX before leaving, reloading, switching languages or changing the question or evidence. Drafts are outside library backups. Compile Chinese with XeLaTeX, xeCJK and a CJK font.
+
+Check a pasted JSON response or send one potentially billable request for writing suggestions. The provider receives the question, proposal, gap, relevant quotes and IDs, language and instructions. Checklist notes and edits stay local. Verify numbers and context before accepting suggestions. Exports identify model-assisted fields.
 
 Direct AI is optional. Before startup set `DEEPSEEK_API_KEY` or both `OPENAI_API_KEY` and `OPENAI_MODEL` in the process environment. **AI analysis** runs up to three potentially billable requests to the same model per report run. Prompts include your question, selected passages and IDs, task instructions and checked earlier steps. Share only authorized material. Resuming a stopped run may cost extra. Set `PAPER_AI=off` to disable direct requests. Do not expose the local server to the internet.
 

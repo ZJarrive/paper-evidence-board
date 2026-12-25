@@ -106,6 +106,7 @@ export function initResearch(api) {
     demo = sample;
     const url = new URL(location.href);
     url.searchParams.delete("plan");
+    url.searchParams.delete("write");
     if (sample) {
       url.searchParams.set("demo", "1");
       url.searchParams.set("view", view);

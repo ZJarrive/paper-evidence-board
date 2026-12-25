@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { analysisPrompt, checkStage } from "./analysis-protocol.js";
 import { planPrompt, checkPlan } from "./feasibility-protocol.js";
+import { writingPrompt, checkWriting } from "./writing-protocol.js";
 import { prompt, synthesisPrompt } from "./evidence.js";
 
 const types = {
@@ -35,18 +36,36 @@ export function modelFor(env) {
     };
   return null;
 }
-async function payload(req) {
+const modelTasks = new Map([
+  ["/api/ask", { prompt, deepseek: 900, openai: 1500 }],
+  [
+    "/api/synthesize",
+    { prompt: synthesisPrompt, deepseek: 1900, openai: 2400 },
+  ],
+  [
+    "/api/analyze",
+    { prompt: analysisPrompt, check: checkStage, deepseek: 2600, openai: 3200 },
+  ],
+  [
+    "/api/feasibility",
+    { prompt: planPrompt, check: checkPlan, deepseek: 900, openai: 1500 },
+  ],
+  [
+    "/api/writing",
+    {
+      prompt: writingPrompt,
+      check: checkWriting,
+      deepseek: 1900,
+      openai: 2400,
+    },
+  ],
+]);
+async function payload(req, limit) {
   const chunks = [];
   let length = 0;
   for await (const chunk of req) {
     length += chunk.length;
-    if (
-      length >
-      (["/api/analyze", "/api/feasibility"].includes(req.url.split("?")[0])
-        ? 96000
-        : 32000)
-    )
-      throw new Error("oversize");
+    if (length > limit) throw new Error("oversize");
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -76,9 +95,10 @@ export function appServer(env = process.env, request = fetch) {
         req.headers["content-type"] !== "application/json"
       )
         return send(403, {});
+      const task = modelTasks.get(path);
       let input;
       try {
-        input = await payload(req);
+        input = await payload(req, task?.check ? 96000 : 32000);
       } catch {
         return send(400, {});
       }
@@ -109,21 +129,11 @@ export function appServer(env = process.env, request = fetch) {
           return send(502, {});
         }
       }
-      const analysis = path === "/api/analyze";
-      const plan = path === "/api/feasibility";
-      const multi = path === "/api/synthesize";
-      if (!analysis && !multi && !plan && path !== "/api/ask")
-        return send(404, {});
+      if (!task) return send(404, {});
       if (!provider) return send(503, {});
       let content;
       try {
-        content = plan
-          ? planPrompt(input)
-          : analysis
-            ? analysisPrompt(input)
-            : multi
-              ? synthesisPrompt(input)
-              : prompt(input);
+        content = task.prompt(input);
       } catch {
         return send(400, {});
       }
@@ -151,10 +161,10 @@ export function appServer(env = process.env, request = fetch) {
             ...(provider.name === "DeepSeek"
               ? {
                   thinking: { type: "disabled" },
-                  max_tokens: analysis ? 2600 : multi ? 1900 : 900,
+                  max_tokens: task.deepseek,
                 }
               : {
-                  max_completion_tokens: analysis ? 3200 : multi ? 2400 : 1500,
+                  max_completion_tokens: task.openai,
                   store: false,
                 }),
           }),
@@ -167,10 +177,10 @@ export function appServer(env = process.env, request = fetch) {
         const reply = (await r.json()).choices?.[0]?.message?.content;
         if (typeof reply !== "string" || !reply.trim() || reply.length > 12000)
           return send(502, {});
-        if (analysis || plan) {
+        if (task.check) {
           try {
             return send(200, {
-              result: plan ? checkPlan(input, reply) : checkStage(input, reply),
+              result: task.check(input, reply),
             });
           } catch (error) {
             return send(422, { error: error.message });

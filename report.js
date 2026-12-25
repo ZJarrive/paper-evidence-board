@@ -463,6 +463,12 @@ export function report({
           "secondary",
           "plan-open",
         ),
+        button(
+          t("计划与写作 ↓", "Plan & write ↓"),
+          plan.write,
+          "secondary",
+          "report-write",
+        ),
       );
     }
     if (kind) head.append(make("span", method(), "source-count"));
@@ -599,9 +605,13 @@ export function report({
   manual.ontoggle = manualStep;
   reset();
   if (ready()) generateLocal();
-  if (demo && new URLSearchParams(location.search).get("plan") === "1") {
+  const params = new URLSearchParams(location.search);
+  if (demo && (params.get("plan") === "1" || params.get("write") === "1")) {
     requestAnimationFrame(() => {
-      if (!signal.aborted) plan?.open();
+      if (!signal.aborted) {
+        if (params.get("write") === "1") plan?.write();
+        else plan?.open();
+      }
     });
   }
   if (local)

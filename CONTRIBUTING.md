@@ -42,6 +42,12 @@ Extend the report unit and browser tests using mocked replies. Cover mismatched 
 
 Reproduce ranking issues with a sample starting paper and public keywords. Mock Crossref. Test local recommendations without network access, stale responses, demo isolation, duplicate handling and selective import. Use G1 to check that a DOI alone leaves prior work open and blocked items take priority. Mock the optional model review and verify that cited advice leaves the reader’s statuses unchanged.
 
+## 研究计划与写作 / Study plans and writing
+
+使用[虚构方案](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1)验证切换方案、修改周数、引文跳转和导出。修改写作建议时，模拟错误引文与跨摘录数字，确认草稿和核对说明不会发送。[浏览器测试](tests/manuscript.spec.js)和[格式测试](tests/manuscript-export.test.js)需覆盖采用、恢复及特殊字符。修改模板后，用页面重新导出 G1 的 [Markdown](docs/study-plan.md) 和 [LaTeX](docs/study-plan.tex)，检查中英文编译与链接。
+
+Use the fictional proposal to test scheduling, switching drafts, inline references and exports. Mock writing responses and verify quote mismatches, number hints, privacy and undo. When changing the template, regenerate both G1 examples through the UI. Check compilation and links in both languages.
+
 ## 版本发布 / Releases
 
 GitHub Pages 以 GitHub Actions 为发布源。主分支通过测试后只上传 `dist/`。新增网页依赖时更新 [build.js](build.js) 的文件列表和相应许可证。

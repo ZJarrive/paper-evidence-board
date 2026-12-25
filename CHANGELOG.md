@@ -1,5 +1,13 @@
 # 更新记录 / Changelog
 
+## v0.7.0
+
+- [试写研究计划](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1)。从阅读报告选择方案，生成 4–52 周的四阶段进度，编辑样本与授权、对照条件、主要指标、分析方法、引言和方法。每个方案单独保留本页草稿。
+- 用 `[S1]` 等编号回查原文。导出带可行性状态和出处的 Markdown 或 LaTeX。请在离开报告或刷新前导出。结果和讨论留待取得数据后填写。
+- 写作建议支持手动粘贴与本机直连。每次直连发送一次可能收费的请求，包含问题、所选方案与缺口、对应引文和编号、语言及指令。手写内容与核对说明留在本机。核对引文、数字和适用条件后逐项采用。
+- [Plan a pilot and draft an introduction and methods](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1). Export Markdown or XeLaTeX with linked excerpts before leaving the report. Verify quotations and numbers before accepting suggestions. Each optional direct writing request may incur charges. Edits and checklist notes stay local.
+- Extract the prebuilt ZIP and run `node server.js` with Node.js 24. See the [English guide](https://github.com/ZJarrive/paper-evidence-board/tree/v0.7.0#english).
+
 ## v0.6.0
 
 - [文献发现](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover)按题名、标签和引用关系在库内推荐论文。主动检索时才会向 Crossref 发送检索词和所填年份，最多取 10 条候选题录。样例仅浏览，个人库勾选后可导入。

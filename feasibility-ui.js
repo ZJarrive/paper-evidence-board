@@ -4,6 +4,7 @@ import { workList, workSearch } from "./discovery.js";
 import { assess, feasibilityMarkdown } from "./feasibility.js";
 import { planRequest, checkPlan } from "./feasibility-protocol.js";
 import { post } from "./assistant.js";
+import { writingView } from "./writing.js";
 
 const help = (s) => make("p", s, "help");
 
@@ -40,18 +41,29 @@ export function feasibilityView({
     ]),
   );
   const headline = make("h2", t("选题可行性", "Feasibility review"));
-  const top = row(headline, picker);
+  const top = row(
+    headline,
+    picker,
+    button(
+      t("计划与写作 ↓", "Plan & write ↓"),
+      write,
+      "secondary",
+      "write-open",
+    ),
+  );
   const content = make("div", undefined, "plan-content");
   const box = panel(top, content);
   box.id = "plan";
   box.hidden = true;
   body.append(box);
   let controller,
+    writing,
     provider = "",
     send,
     disclosure;
   function configure(value) {
     provider = value;
+    writing?.configure(value);
     if (!send) return;
     send.hidden = disclosure.hidden = !value;
     disclosure.textContent =
@@ -68,12 +80,40 @@ export function feasibilityView({
     picker.focus({ preventScroll: true });
     box.scrollIntoView({ block: "start" });
   }
+  function attachWriting() {
+    const draft = drafts[Number(picker.value)];
+    writing = writingView({
+      body,
+      draft,
+      demo,
+      download,
+      jump,
+      signal: controller.signal,
+      choices: Array.from(picker.options, (o) => [o.value, o.textContent]),
+      current: picker.value,
+      choose(value) {
+        picker.value = value;
+        render();
+        writing.focus();
+      },
+      back: open,
+    });
+    writing.configure(provider);
+  }
+  function write() {
+    box.hidden = false;
+    if (!controller) render();
+    if (!writing) attachWriting();
+    writing.focus();
+  }
   function destroy() {
     controller?.abort();
     box.remove();
   }
   function render() {
+    const editing = !!writing;
     controller?.abort();
+    writing = null;
     controller = new AbortController();
     const { signal } = controller;
     const draft = drafts[Number(picker.value)];
@@ -296,6 +336,7 @@ export function feasibilityView({
       "plan-export",
     );
     function refresh() {
+      writing?.refresh();
       const result = assess(input, checks);
       summary.dataset.state = result.state;
       summary.replaceChildren(
@@ -343,7 +384,8 @@ export function feasibilityView({
       aiResult,
     );
     refresh();
+    if (editing) attachWriting();
   }
   picker.onchange = render;
-  return { open, configure, destroy };
+  return { open, write, configure, destroy };
 }

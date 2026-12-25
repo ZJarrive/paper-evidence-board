@@ -11,8 +11,8 @@ const text = (s, max = 480) => {
 function pick(record, fields) {
   return Object.fromEntries(fields.map((k) => [k, text(record?.[k])]));
 }
-export function planRequest(input) {
-  const { question, language, idea, gap, sources, checks } = input || {};
+export function proposalRequest(input) {
+  const { question, language, idea, gap, sources } = input || {};
   if (!["en", "zh"].includes(language) || ![1, 2, 3].includes(idea?.gap))
     fail();
   const ids = gap?.ids;
@@ -31,18 +31,6 @@ export function planRequest(input) {
     if (quote.length < 6) fail();
     return { id, quote };
   });
-  const conditions = Object.fromEntries(
-    keys.map((k) => {
-      const c = checks?.[k];
-      if (
-        !["unknown", "blocked", "ready"].includes(c?.state) ||
-        typeof c.note !== "string" ||
-        c.note.length > 400
-      )
-        fail();
-      return [k, { state: c.state, note: c.note.replace(/\s+/gu, " ").trim() }];
-    }),
-  );
   return {
     language,
     question: text(question, 500),
@@ -52,8 +40,23 @@ export function planRequest(input) {
     },
     gap: { ids: [...ids], ...pick(gap, ["issue", "why", "check"]) },
     sources: excerpts,
-    checks: conditions,
   };
+}
+export function planRequest(input) {
+  const proposal = proposalRequest(input);
+  const conditions = Object.fromEntries(
+    keys.map((k) => {
+      const c = input.checks?.[k];
+      if (
+        !["unknown", "blocked", "ready"].includes(c?.state) ||
+        typeof c.note !== "string" ||
+        c.note.length > 400
+      )
+        fail();
+      return [k, { state: c.state, note: c.note.replace(/\s+/gu, " ").trim() }];
+    }),
+  );
+  return { ...proposal, checks: conditions };
 }
 export function planPrompt(input) {
   const { language, ...data } = planRequest(input);
