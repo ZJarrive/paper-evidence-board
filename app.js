@@ -237,8 +237,8 @@ function card(paper) {
         if (
           confirm(
             t(
-              "删除这张文献卡及相关引用和 PDF 索引？",
-              "Delete this paper, its citation links and its PDF index?",
+              "删除这张文献卡及相关引用和 PDF 索引？已保存的科研项目仍保留所选摘录。",
+              "Delete this paper, its citation links and PDF index? Saved projects keep their selected excerpts.",
             ),
           )
         ) {

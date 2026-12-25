@@ -225,7 +225,7 @@ export function schedule(weeks) {
   });
 }
 
-export function manuscript(input, checks, draft, demo = false) {
+export function manuscript(input, checks, draft, demo = false, completed = []) {
   const { question, idea, gap } = input;
   if (![1, 2, 3].includes(idea.gap)) throw Error("invalid");
   const phases = schedule(draft.weeks);
@@ -238,6 +238,13 @@ export function manuscript(input, checks, draft, demo = false) {
   );
   const notice = [
     demo ? t("虚构教学样例。", "Fictional teaching sample.") : "",
+    input.unmatched?.length
+      ? input.unmatched.join(", ") +
+        t(
+          " 为项目快照，未匹配当前文献库，请回查原文。",
+          " from a saved snapshot. Verify against the original as the current library did not match.",
+        )
+      : "",
     t(
       "本稿为研究计划。缺口仅针对所选摘录，写作草稿和研究假设均待核实。",
       "Study plan only. Gaps refer to the selected excerpts. Verify the writing and hypotheses.",
@@ -297,7 +304,15 @@ export function manuscript(input, checks, draft, demo = false) {
     },
     {
       title: t("进度安排", "Schedule"),
-      items: phases.map((p) => item(p.period + " · " + p.title, p.task)),
+      items: phases.map((p, i) =>
+        item(
+          p.period +
+            " · " +
+            p.title +
+            (completed[i] ? t(" · 自报完成", " · Marked complete") : ""),
+          p.task,
+        ),
+      ),
     },
     {
       title: t("论文草稿 · 待核对", "Manuscript draft · Verify"),

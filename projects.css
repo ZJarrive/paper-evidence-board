@@ -1,0 +1,127 @@
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 16px;
+}
+#research #project-search,
+#research #project-name {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+#research #project-tools .research-row {
+  justify-content: flex-start;
+  gap: 10px;
+}
+#project-tools {
+  border-left: 4px solid var(--green);
+  padding: 16px 20px;
+  gap: 10px;
+}
+.project-heading label,
+.project-count,
+.project-heading #project-save-state {
+  font-weight: 600;
+  color: var(--ink);
+}
+.project-count {
+  white-space: nowrap;
+}
+#research #project-save-state[data-state="saved"] {
+  color: var(--green);
+}
+#research #project-save-state:is([data-state="error"], [data-state="conflict"]),
+#research .project-alert {
+  color: #983c2f;
+}
+#research .project-caution {
+  padding: 9px 12px;
+  background: #fff4df;
+  color: #785016;
+  border-radius: 8px;
+}
+#research #project-version {
+  flex: 1 1 215px;
+  width: auto;
+  max-width: 380px;
+}
+#project-feedback:empty {
+  display: none;
+}
+.project-card {
+  grid-template-rows: auto;
+  align-content: start;
+  gap: 15px;
+}
+.project-card h2 {
+  flex: 1 1 215px;
+  min-width: 0;
+}
+.project-card progress {
+  accent-color: var(--green);
+  height: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.project-card .project-delete {
+  margin-left: auto;
+  color: #97372a;
+}
+#writing .write-phase label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-top: 5px;
+  min-height: 28px;
+}
+.write-phase {
+  grid-template-rows: auto auto 1fr auto;
+}
+.write-phase[data-complete="true"] {
+  background: #e4f3e9;
+  border-top-color: var(--green);
+}
+#writing .write-phase .phase-done {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--green);
+}
+@media (max-width: 850px) {
+  .research-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .research-nav button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 590px) {
+  .research-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .research-nav button:last-child {
+    grid-column: 1/-1;
+  }
+  #project-tools {
+    padding: 12px;
+  }
+  #research #project-name {
+    flex-basis: 100%;
+  }
+  #research #project-version {
+    order: 2;
+    flex: 1 1 152px;
+  }
+  #project-restore {
+    order: 3;
+  }
+  #project-checkpoint,
+  #project-backup {
+    flex: auto;
+  }
+  #writing .write-phase label {
+    min-height: 44px;
+  }
+}

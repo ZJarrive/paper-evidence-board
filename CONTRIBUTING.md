@@ -28,11 +28,11 @@ When changing vector ranking or reviews, update the workspace tests. The initial
 
 打开[虚构报告](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report)，按默认选择复现。点 S3，确认概念迁移摘录没有给出测验间隔。查看 G1，核对回查步骤和验证方案是否对应。导出前勾选一项读者核对记录，检查 Markdown 和打印版 HTML 的出处、勾选项和待核对状态。反馈时说明所用模式、出错步骤、相关编号、预期与实际结果。请勿提交私人提示词、模型对话或真实报告。
 
-修改报告时，扩展[规则与接口测试](tests/report.test.js)和[浏览器测试](tests/report.spec.js)。用模拟响应覆盖引文错配、来源编号无效、方案与缺口编号不符、停止和手动继续。检查失败后不得自动发起下一次请求。更换摘录后，旧报告应无法导出。
+修改报告时，扩展[规则与接口测试](tests/report.test.js)和[浏览器测试](tests/report.spec.js)。用模拟响应覆盖引文错配、来源编号无效、方案与缺口编号不符、停止和手动继续。检查失败后不得自动发起下一次请求。更换摘录后，当前页面应清除旧结果，已保存的项目仍可从列表打开。
 
 Use the [fictional report](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report) to reproduce issues. Inspect S3 for the missing delay and follow G1 to its proposed study. Compare citations and reader checks in both exports. Report the mode, step, relevant IDs, expected behavior and actual result. Keep private prompts and reports out of issues.
 
-Extend the report unit and browser tests using mocked replies. Cover mismatched quotations, unknown IDs, incorrect proposal links, stopping and explicit resumption. Confirm that failures prevent further requests and that changing evidence invalidates the old export.
+Extend the report unit and browser tests using mocked replies. Cover mismatched quotations, unknown IDs, incorrect proposal links, stopping and explicit resumption. Confirm that failures prevent further requests and that changing evidence clears the active result while saved projects remain accessible.
 
 ## 文献发现与可行性 / Discovery and feasibility
 
@@ -47,6 +47,16 @@ Reproduce ranking issues with a sample starting paper and public keywords. Mock 
 使用[虚构方案](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1)验证切换方案、修改周数、引文跳转和导出。修改写作建议时，模拟错误引文与跨摘录数字，确认草稿和核对说明不会发送。[浏览器测试](tests/manuscript.spec.js)和[格式测试](tests/manuscript-export.test.js)需覆盖采用、恢复及特殊字符。修改模板后，用页面重新导出 G1 的 [Markdown](docs/study-plan.md) 和 [LaTeX](docs/study-plan.tex)，检查中英文编译与链接。
 
 Use the fictional proposal to test scheduling, switching drafts, inline references and exports. Mock writing responses and verify quote mismatches, number hints, privacy and undo. When changing the template, regenerate both G1 examples through the UI. Check compilation and links in both languages.
+
+## 科研项目 / Research projects
+
+打开[虚构写作样例](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1)，在 G1 和 G2 填写不同的草稿与可行性说明，勾选不同阶段和一项读者核对记录。刷新后从[科研项目](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=projects)继续写作，确认进度按方案保留。验证保存第 6 个版本会淘汰最早的版本，恢复前会留存当前进度。项目操作不应触发模型请求。
+
+修改项目功能时，扩展[数据校验](tests/project-data.test.js)、[浏览器存储](tests/project-store.test.js)和[页面流程](tests/projects.spec.js)测试。覆盖来源变动、文献删除、容量不足、损坏记录和跨标签页冲突。检查项目备份按库隔离，导入创建副本，文献库 JSON 不含项目。请勿上传真实项目文件。
+
+Edit two proposals in the [fictional draft](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1). Check that each draft, phase selection and feasibility note survives a reload. Verify reader checks, the five-version limit and preservation of current progress on restore. Project operations should make no model calls.
+
+Extend the project data, storage and browser tests for missing or changed sources, quota errors, damaged records and conflicting edits in separate tabs. Verify that imports create copies in the matching library, sample and personal projects stay separate and library backups exclude projects. Keep real project files out of issues and fixtures.
 
 ## 版本发布 / Releases
 

@@ -124,7 +124,7 @@ test("AI advice is optional, quotation checked and cleared after an edit", async
   expect(await save(page)).not.toContain("Adjust timeline");
   expect(requests).toHaveLength(2);
 });
-test("changing proposals cancels a pending review and draft notes never cross language or library", async ({
+test("switching proposals cancels review, saved notes survive language changes and stay in their library", async ({
   page,
 }) => {
   const $ = (s) => page.locator(s);
@@ -147,7 +147,8 @@ test("changing proposals cancels a pending review and draft notes never cross la
   await $("#plan-idea").selectOption("0");
   await expect($("#plan-review")).toBeEmpty();
   await $("#lang").click();
-  await expect($("#basis-method")).toHaveValue("");
+  await expect($("#basis-method")).toHaveValue("test note");
+  await expect($("#plan-review")).toBeEmpty();
   await $("#switch-library").click();
   await expect($("#plan")).toHaveCount(0);
   expect(calls).toHaveLength(1);

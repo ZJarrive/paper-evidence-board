@@ -19,8 +19,17 @@ import { review } from "./review.js";
 import { topics } from "./topics.js";
 import { report } from "./report.js";
 import { discover } from "./discovery.js";
+import { projects, storeFor, storageMessage } from "./projects.js";
 
 const views = {
+  projects: [
+    "RESEARCH PROJECTS",
+    ["科研项目", "Research projects"],
+    [
+      "继续编辑研究计划，跟踪各方案进度，或从备份恢复项目。",
+      "Resume a plan, track progress across proposals or restore a backup.",
+    ],
+  ],
   discover: [
     "LITERATURE DISCOVERY",
     ["文献发现", "Discover papers"],
@@ -92,18 +101,31 @@ export function initResearch(api) {
   }
   const params = new URLSearchParams(location.search);
   let demo = params.get("demo") === "1";
-  let mode = demo
-    ? Object.hasOwn(views, params.get("view"))
-      ? params.get("view")
-      : "search"
-    : null;
+  let projectId = location.hash.match(/^#project=([a-f0-9-]{36})$/)?.[1];
+  let mode = projectId
+    ? "report"
+    : demo
+      ? Object.hasOwn(views, params.get("view"))
+        ? params.get("view")
+        : "search"
+      : params.get("view") === "projects"
+        ? "projects"
+        : null;
   const body = el("research-body");
   const choices = document.querySelectorAll("[data-mode]");
   let controller;
   const states = [{}, {}];
-  function navigate(view, sample = demo) {
+  function bindProject(id) {
+    if (projectId === id) return;
+    projectId = id;
+    const url = new URL(location.href);
+    url.hash = id ? "project=" + id : "";
+    history.replaceState(null, "", url);
+  }
+  function navigate(view, sample = demo, id) {
     mode = view;
     demo = sample;
+    bindProject(id);
     const url = new URL(location.href);
     url.searchParams.delete("plan");
     url.searchParams.delete("write");
@@ -112,7 +134,8 @@ export function initResearch(api) {
       url.searchParams.set("view", view);
     } else {
       url.searchParams.delete("demo");
-      url.searchParams.delete("view");
+      if (view === "projects") url.searchParams.set("view", "projects");
+      else url.searchParams.delete("view");
     }
     if (url.href !== location.href) history.replaceState(null, "", url);
     refresh();
@@ -120,6 +143,23 @@ export function initResearch(api) {
   }
   function refresh() {
     controller?.abort();
+    let saved, projectIssue;
+    if (projectId && mode === "report") {
+      try {
+        saved = storeFor(demo).get(projectId);
+        if (!saved) throw Error("missing");
+      } catch (e) {
+        projectIssue =
+          e.message === "missing"
+            ? t(
+                "此浏览器中未找到该项目。请导入项目备份。",
+                "Project not found in this browser. Import its backup.",
+              )
+            : storageMessage(e);
+        mode = "projects";
+        bindProject();
+      }
+    }
     body.replaceChildren();
     el("research-notice").textContent = "";
     el("library").hidden = !!mode;
@@ -149,7 +189,7 @@ export function initResearch(api) {
     el("switch-library").textContent = demo
       ? t("切换到我的文献", "Use my papers")
       : t("试用三篇样例", "Try sample papers");
-    if (!papers.length && mode !== "discover") {
+    if (!papers.length && !saved && !["discover", "projects"].includes(mode)) {
       body.append(
         blank(
           t("先添加一篇文献", "Add a paper to begin"),
@@ -175,6 +215,9 @@ export function initResearch(api) {
       signal: controller.signal,
       refresh,
       navigate,
+      bindProject,
+      saved,
+      projectIssue,
     };
     if (mode === "map" || mode === "topics") {
       const group = row();
@@ -196,6 +239,7 @@ export function initResearch(api) {
     }
     ({
       discover,
+      projects,
       search: knowledge,
       map: citations,
       compare,

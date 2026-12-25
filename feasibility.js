@@ -149,13 +149,21 @@ export function assess(input, checks = {}) {
     const choice = checks?.[key];
     const note = plain(choice?.note);
     const needsNote = choice?.state === "ready" && !hasBasis(note, key);
-    const missingSource = key === "data" && !located;
+    const stale = key === "data" && input.unmatched?.length;
+    const missingSource = key === "data" && (!located || stale);
     let state = "unknown";
     if (choice?.state === "blocked") state = "blocked";
     else if (choice?.state === "ready" && !needsNote && !missingSource)
       state = "ready";
     let action = actions[state];
-    if (state === "unknown" && missingSource)
+    if (state === "unknown" && stale)
+      action =
+        input.unmatched.join(", ") +
+        t(
+          " 与当前文献库未匹配。请对照项目快照核对原文和位置。",
+          " do not match the current library. Verify the saved passages and locations.",
+        );
+    else if (state === "unknown" && missingSource)
       action = t(
         "补齐对应原句和出处位置，再重新生成报告。",
         "Supply the cited passage and location, then rebuild the report.",

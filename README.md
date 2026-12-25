@@ -4,7 +4,21 @@
 
 把论文里的每一条判断连回原句和页码。直接在浏览器中打开 PDF，收集多段摘录，比较模型回答和原文，再决定哪些内容进入笔记。无需注册。点击 **English** 切换界面。
 
-[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.7.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.7.0/paper-evidence-board-v0.7.0.zip)
+[试用三篇虚构论文](https://zjarrive.github.io/paper-evidence-board/?demo=1) · [查看对比表](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=compare) · [探索引用图谱](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=map) · [下载本机版 v0.8.0](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.8.0/paper-evidence-board-v0.8.0.zip)
+
+## 保存科研项目，接着上次的进度写
+
+1. 打开[虚构论文的写作样例](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1)。在 **计划与写作** 中修改 G1 的引言，勾选已完成的阶段。首次编辑会自动保存项目。看到 **已保存在此浏览器** 后，刷新页面即可继续。
+2. 到[科研项目](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=projects)按项目名、研究问题或论文题名查找，点 **继续写作**。一份完整报告对应一个项目，包含读者核对标记和全部方案。样例中的 G1、G2、G3 各有独立草稿、四个阶段的进度、可行性状态与核对说明。
+3. 改动实验设计前点 **保存版本**。选中旧版本点 **恢复**，会同时恢复该项目所有方案的草稿、进度和核对记录。恢复前系统会先把当前进度存为一个版本。共保留最近 5 个版本，自动保存日常编辑不占版本名额。
+
+![科研项目列表中的方案、进度与版本](docs/projects.png)
+
+项目在当前站点和浏览器的 `localStorage` 中保存，样例与个人项目分开。保存、重开和恢复版本都不会调用模型。项目保留生成报告时选中的原文片段和题录要点。删除文献卡不会删除项目。若题录或原文与当前库无法匹配，请按提示回查原论文。
+
+**换设备前分别备份文献库和项目。** 在科研项目中逐个点 **备份 JSON**。每个文件含所选摘录、报告、核对说明、草稿和版本，请妥善保管。项目文件不含 PDF、整库数据或 API 密钥。在目标站点切换到对应的样例库或个人库，点 **导入项目 JSON**，得到独立副本。单个导入文件上限为 4 MB。文献库 JSON 不含科研项目。
+
+如显示 **未保存**，先在当前报告中点 **备份 JSON**，再检查站点存储权限和可用空间。若其他标签页已修改或删除项目，可点 **另存副本** 保留本页编辑。
 
 ## 从研究缺口到实验计划
 
@@ -14,7 +28,7 @@
 
 1. 在阅读报告中点击 **计划与写作 ↓**。每个方案都有独立草稿。默认安排 8 周，输入 4–52 之间的整数可重新分配四个阶段。
 2. 填写样本和授权范围，明确对照、主要指标与分析方法。编辑引言和方法时可用 `[S1]` 指向原文。找不到编号或位置时请先核对。结果与讨论留待取得并核实数据后填写。
-3. **离开报告、刷新、切换语言或更换问题与摘录前请导出。** 草稿仅在当前报告中保留，不随文献库备份保存。Markdown 和 LaTeX 均保留可行性状态、原文及定位，不带核对说明。请用 XeLaTeX 编译 `.tex` 文件。中文需要 xeCJK 和微软雅黑、宋体、Noto CJK 或 Fandol 字体。
+3. 需要排版或分享时导出 Markdown 或 LaTeX。两种格式均保留可行性状态、原文及定位，省略核对说明。请用 XeLaTeX 编译 `.tex` 文件。中文需要 xeCJK 和微软雅黑、宋体、Noto CJK 或 Fandol 字体。
 
 ![虚构样例的四阶段研究计划、实验设计与文稿预览](docs/writing.png)
 
@@ -27,8 +41,8 @@
 [文献发现](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover) · [试评方案 G1](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&plan=1) · [查看可行性记录样例](docs/feasibility.md)
 
 1. 选择起点文献，看看库内推荐的理由。题名、标签命中和直接引用关系都在浏览器中匹配。点 **试用检索词** 填入 `retrieval practice memory`，可自行修改并填写起始年份。
-2. 点 **查找在线论文** 或按回车才会向 Crossref 发送框内检索词和所填年份，最多返回 10 条候选题录。请勿输入私密信息。样例模式仅供浏览。使用个人库时，勾选所需条目并点 **加入待读清单**，保存题名、作者、年份和 DOI。引用前请查阅原文。
-3. 完成阅读报告后，在 **选题可行性** 里选择 G1 等方案，逐项记录数据与授权、方法与判据、时间与资源、相关工作的核对依据。可在面板中检索 Crossref，点 **将 DOI 记入核对说明**，再补充与现有研究的具体差异。仅有 DOI 时仍待核对。四项依据齐备后可先做小规模试验。清空报告前请单独导出可行性 Markdown。
+2. 点 **查找在线论文** 或按回车才会向 Crossref 发送框内检索词和所填年份，最多返回 10 条候选题录。请勿输入私密信息。样例模式下，在线题录仅供浏览。使用个人库时，勾选所需条目并点 **加入待读清单**，保存题名、作者、年份和 DOI。引用前请查阅原文。
+3. 完成阅读报告后，在 **选题可行性** 里选择 G1 等方案，逐项记录数据与授权、方法与判据、时间与资源、相关工作的核对依据。可在面板中检索 Crossref，点 **将 DOI 记入核对说明**，再补充与现有研究的具体差异。仅有 DOI 时仍待核对。四项依据齐备后可先做小规模试验。要单独查看核对说明和下一步行动，可导出可行性 Markdown。
 
 配置了模型的本机版可点 **模型复核**，每次额外发起一次可能收费的请求。服务商会收到研究问题、所选方案及缺口、相关引文及编号、四项状态与说明和固定指令。请先移除隐私信息。模型结合引文提示风险、下一步行动和暂停条件，可行性由读者判断。
 
@@ -44,7 +58,7 @@
 2. **研究缺口**　查看 G1 的回查步骤。要解释分差变化，先核实两次测验是否追踪同一批人。再检查任务、满分和不确定性。摘录中的缺失信息需要回查全文。
 3. **创新方案**　找到对应的 G1，查看如何在同一批样本上安排多次测量，以及什么结果会削弱假设。方案是否有新意，还需检索相关工作。
 
-用自己的文献时，选择 1–5 篇，每篇一段。也可以从检索结果点 **分析并生成阅读报告**，或从综述点 **生成阅读报告**，沿用问题和所选原文。三步完成后，展开 **读者核对记录**，按实际进度勾选，下载带出处和核对状态的 Markdown 或打印版 HTML。修改问题或摘录会清空旧结果，请先导出。
+用自己的文献时，选择 1–5 篇，每篇一段。也可以从检索结果点 **分析并生成阅读报告**，或从综述点 **生成阅读报告**，沿用问题和所选原文。三步完成后，展开 **读者核对记录**，按实际进度勾选，下载带出处和核对状态的 Markdown 或打印版 HTML。修改问题或更换摘录后请生成新报告，已保存的旧项目仍可在 **科研项目** 中打开。
 
 | 分析方式 | 数据与费用 |
 | --- | --- |
@@ -93,7 +107,7 @@
 - **证据范围**　先保存带页码的原文摘录。若要检索全文，进入 **检索问答 → 管理本机 PDF 索引**，选择文献卡及对应 PDF。每张卡可关联一份文件。仅缓存各页文本和索引信息到浏览器 IndexedDB，支持移除或替换。若能提取首页 DOI，系统会检查是否与卡片 DOI 冲突。请自行复核文件对应关系。
 - **本机检索**　可按标签缩小范围。后台线程用中文相邻双字和英文词做 BM25 关键词检索，按页或摘录切分成至多 760 个字符的片段。优先展示不同论文的命中，最多显示 10 段。没有匹配时尝试原文中的术语。笔记、结构化要点和模型草稿不参与检索。手动录入的摘录仍需自行核对出处。
 - **提问与核对**　勾选 1–5 段。在线版可复制提示词，粘贴模型 JSON 后核对。本机版可直接发送。每条结论至少需要一处与所选编号和文字一致的引文。缺失、错配或证据不足会拦截整份草稿。草稿可导出为含出处的 Markdown，保留待核对标记。
-- **备份**　文献卡、研究要点和引用记录随 v1 JSON 一同备份。PDF 文件和全文索引不随备份迁移。删除文献卡或更换 DOI 会清除其全文索引。单份索引上限为 50 MB、500 页、150 万个字符。浏览器可用空间也会限制保存。
+- **备份**　文献卡、研究要点和引用记录随文献库 v1 JSON 一同备份。科研项目需逐个备份。PDF 文件和全文索引不随备份迁移。删除文献卡或更换 DOI 会清除其全文索引。单份索引上限为 50 MB、500 页、150 万个字符。浏览器可用空间也会限制保存。
 
 </details>
 
@@ -167,13 +181,13 @@
 - 支持 UTF-8 BibTeX 文件与粘贴文本。提取标题、作者、年份、DOI、URL 和关键词。常用的花括号、双引号、数字和嵌套标题均可解析。含有未展开的字符串宏、缺少标题或格式异常的条目请在预览中检查，复杂 LaTeX 命令可能保留原样。
 - 两条记录都有 DOI 时比较规范化后的 DOI。否则以规范化标题和相同的非空年份检查重复。批量导入跳过可能重复的条目，手动建立卡片时可以选择单独保存。
 - 点击「补全信息」或「查找 Crossref 引用」会向 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) 查询当前 DOI。补全只填空白字段。可用 `10.1038/nature14539` 和 `10.1038/323533a0` 建立两张卡，选择前者为中心文献，查找后者。元数据可能不完整，没有匹配时可以手动记录。已关联文献的 DOI 发生变化时，图谱会提示复核。
-- 卡片保存在当前浏览器的本地存储中。换浏览器或清理数据前请下载 JSON 备份。恢复时按记录编号合并，保留更新时间较晚的记录。Markdown 用于阅读和写作。
+- 卡片保存在当前浏览器的本地存储中。换浏览器或清理数据前请下载文献库 JSON 和每个项目的 JSON。导入文献库时按记录编号合并，保留更新时间较晚的记录。导入科研项目时创建副本。Markdown 用于阅读和写作。
 
 ## 本地运行与测试 / Run and test
 
 从源码首次构建会下载固定版本的 [BGE 中文小模型](https://huggingface.co/BAAI/bge-small-zh-v1.5)的 [ONNX 转换文件](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781)。构建脚本校验 SHA-256 后缓存到 `.model-cache/`。运行依赖和声明见[第三方组件](third-party/README.md)。如无法下载模型，可直接使用预构建 ZIP。
 
-使用 Node.js 24。下载上方的预构建 ZIP 后，解压并在含有 `server.js` 的目录运行 `node server.js`。如需从源码运行，在仓库根目录执行以下命令。打开 [http://127.0.0.1:4180/](http://127.0.0.1:4180/)。在线版和本机版的浏览器存储相互独立，可通过 JSON 备份迁移。
+使用 Node.js 24。下载上方的预构建 ZIP 后，解压并在含有 `server.js` 的目录运行 `node server.js`。如需从源码运行，在仓库根目录执行以下命令。打开 [http://127.0.0.1:4180/](http://127.0.0.1:4180/)。在线版和本机版的浏览器存储相互独立，迁移时请分别导入文献库和项目备份。
 
 ```sh
 npm ci
@@ -202,17 +216,29 @@ npm run build
 
 Open the [live library](https://zjarrive.github.io/paper-evidence-board/) and choose **English**. Your existing cards, quotations and reading states stay intact.
 
+### Save and resume research projects
+
+1. Open [Plan & write](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) in the fictional report. Edit the G1 introduction and mark a phase complete. The first edit starts autosave. Once you see **Saved in this browser**, reload to continue.
+2. In [Projects](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=projects), search by project name, question or paper title and choose **Resume**. One project keeps the complete report, reader checklist and all proposals. Each proposal has its own draft, four phase checkboxes, feasibility statuses and notes.
+3. Choose **Save version** before a major change. **Restore** saves your current progress first, then restores the selected version’s drafts, progress and checks across all proposals. Projects keep the last five versions. Routine autosaves do not count toward this limit.
+
+Projects use browser `localStorage` for the current site. Sample and personal projects stay separate. Saving, reopening and restoring do not call a model. A project retains the selected passages and citation details even if a card is deleted. Recheck the original paper when a saved source no longer matches the library.
+
+**Back up the library and each project separately.** On each project choose **Back up JSON**. Keep these files private. Each contains excerpts, the report, check notes, drafts and versions. It excludes PDF files, the full library and API keys. Choose **Import project JSON** in the corresponding sample or personal library to create a separate copy. The import limit is 4 MB per file.
+
+If saving fails, download a project backup from the open report before leaving. If another tab changed or deleted the project, use **Save a copy** to keep your edits.
+
 ### Plan an experiment and draft a paper
 
-[Open the fictional G1 draft](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) and switch to English if needed. Set the duration to 4–52 weeks. Fill in the sample, permissions, comparison, outcome and analysis. Cite located excerpts with `[S1]` in the introduction or methods. Complete results and discussion only after checking real data. Each proposal retains its own edits in the current report. Export [Markdown](docs/study-plan.md) or [LaTeX](docs/study-plan.tex) before refreshing, leaving the report or changing language, question or evidence. Drafts are excluded from library backups. Use XeLaTeX with xeCJK and a CJK font for Chinese.
+[Open the fictional G1 draft](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) and switch to English if needed. Set the duration to 4–52 weeks. Fill in the sample, permissions, comparison, outcome and analysis. Cite located excerpts with `[S1]` in the introduction or methods. Complete results and discussion only after checking real data. Export [Markdown](docs/study-plan.md) or [LaTeX](docs/study-plan.tex) for sharing. Both formats include feasibility status and source locations and omit the checklist notes. Use XeLaTeX with xeCJK and a CJK font for Chinese.
 
 Check a pasted JSON response or request suggestions from your configured local server. Each click sends one potentially billable request with the question, proposal, gap, linked quotations and IDs, language and instructions. Checklist notes and draft edits stay local. Verify the quoted passage and any flagged numbers in context. Accept or undo suggestions individually. Editing an accepted field manually disables undo for that field. Exports identify model-assisted fields.
 
 ### Find related papers and assess a proposal
 
-Open [Discover](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover). Pick a starting paper to see local matches by title, tag and citation links. **Try keywords** fills in `retrieval practice memory`. Edit the terms and optionally set a start year. Only **Search Crossref** or Enter sends those fields to Crossref for up to ten records. The demo is read-only. In your own library, check the records you want and click **Save to library**. Read the original papers before citing them.
+Open [Discover](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=discover). Pick a starting paper to see local matches by title, tag and citation links. **Try keywords** fills in `retrieval practice memory`. Edit the terms and optionally set a start year. Only **Search Crossref** or Enter sends those fields to Crossref for up to ten records. You can browse online records in the demo. In your own library, check the records you want and click **Save to library**. Read the original papers before citing them.
 
-In the [G1 feasibility check](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&plan=1), document data access, methods and criteria, time and resources, and prior work. Search Crossref in the panel and record a DOI alongside the specific differences you found. A DOI alone leaves the check open. Export the [separate Markdown record](docs/feasibility.md) before clearing the report.
+In the [G1 feasibility check](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&plan=1), document data access, methods and criteria, time and resources, and prior work. Search Crossref in the panel and record a DOI alongside the specific differences you found. A DOI alone leaves the check open. Export the [separate Markdown record](docs/feasibility.md) to review notes and next steps.
 
 On a configured local server, **AI review** makes one additional potentially billable call. The provider receives the question, selected proposal and gap, related quotations and IDs, all four statuses and notes, and fixed instructions. Omit sensitive information. Check the cited risk, next step and stopping condition before deciding whether to proceed.
 
@@ -220,7 +246,7 @@ On a configured local server, **AI review** makes one additional potentially bil
 
 Open the [fictional reading report](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report). Under **Evidence**, follow S1 and S2 to compare day 7 and day 30. S3 gives no delay. In **Open questions**, check G1 before concluding that the difference faded over time. Were the same learners followed? In **Proposals**, find G1 again to see a matched follow-up study and a result that would weaken the hypothesis.
 
-Select one passage per paper from 1–5 papers, or carry a selection over from search or a review. The default report runs locally using sentence selection and simple text patterns. A missing detail in an excerpt calls for checking the full text. A proposal still needs a prior-work search. Update the **Reader checklist** and export Markdown or printable HTML before changing the question or sources.
+Select one passage per paper from 1–5 papers, or carry a selection over from search or a review. The default report runs locally using sentence selection and simple text patterns. A missing detail in an excerpt calls for checking the full text. A proposal still needs a prior-work search. Update the **Reader checklist** and export Markdown or printable HTML. If you change the question or passages, generate a new report. You can reopen the previous saved project from **Projects**.
 
 For optional AI analysis, copy each prompt and check the JSON reply, or use **AI analysis** on a configured local server. One run makes up to three potentially billable requests to the same model. Prompts include the question, selected passages and IDs, task and language instructions, and any checked earlier steps. Share only material you have permission to send. A failed step halts the run. Resuming may incur further charges. Checks cover quotations, source IDs and links between proposals and open questions. Review the interpretation yourself.
 
@@ -234,7 +260,7 @@ Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo
 
 **Search modes** include default BM25, on-device BGE semantic search and reciprocal rank fusion. The first vector search loads about 39 MB from the app’s host. The model is optimized for Chinese. Semantic ranking uses a cosine floor of 0.50. Above 160 passages, semantic-only mode falls back to keywords and hybrid mode reranks up to 160 keyword candidates. Filter by tag to narrow the search. No remote inference is needed for search.
 
-[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.7.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.7.0/paper-evidence-board-v0.7.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
+[Open the fictional three-paper workspace](https://zjarrive.github.io/paper-evidence-board/?demo=1) or [download the v0.8.0 ZIP](https://github.com/ZJarrive/paper-evidence-board/releases/download/v0.8.0/paper-evidence-board-v0.8.0.zip). With Node.js 24, extract the ZIP, run `node server.js`, and open [the local app](http://127.0.0.1:4180/).
 
 - **Search & ask** ranks excerpts and optional PDF page text in a Web Worker. Notes and drafts stay outside retrieval. Confirm 1–5 passages and check a model response, or try **See a worked example** with no model call. Select a source ID to locate the exact quotation. The third sample reports a transfer score without a delay interval. Check any claims about timing even if every quotation matches.
 - **Compare** puts 2–4 papers side by side with separate rows for methods, findings, limitations, quotations and notes. Export the table in Markdown.
@@ -253,6 +279,6 @@ Open **[Graphs → Topics](https://zjarrive.github.io/paper-evidence-board/?demo
 
 Run `npm ci` and `npm start` with Node.js 24. For optional direct model requests, set `DEEPSEEK_API_KEY` or both `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment first. When you click send, the selected text and question go to the configured provider with language and response instructions. Reading reports also send source IDs and earlier analysis. Provider charges may apply. Use `PAPER_AI=off` to disable direct model calls. Never include API keys in the frontend.
 
-Records are specific to this browser and site. Use full JSON backups before switching sites, browsers or clearing data. Restoring a backup merges by record ID and keeps the most recently updated version. CSL JSON is for references and Markdown is for writing.
+Records are specific to this browser and site. Export separate library and project JSON files before switching sites, changing browsers or clearing data. A library backup excludes research projects. Restoring it merges cards by record ID and keeps the most recently updated version. Project imports create independent copies. CSL JSON is for references and Markdown is for writing.
 
 [使用反馈 / Feedback](https://github.com/ZJarrive/paper-evidence-board/issues/new/choose) · [贡献指南 / Contributing](CONTRIBUTING.md) · [MIT](LICENSE)

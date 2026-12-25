@@ -20,6 +20,8 @@ import {
 } from "./report-data.js";
 import { reportFile, sections, scopeNote } from "./report-export.js";
 import { feasibilityView } from "./feasibility-ui.js";
+import { changedSources, projectSources } from "./project-data.js";
+import { evidenceWarning } from "./projects.js";
 
 function explanation(error) {
   const messages = {
@@ -72,10 +74,18 @@ export function report({
   signal,
   navigate,
   download,
+  saved,
+  bindProject,
 }) {
-  const carried = state.reportSelection;
+  const fromSnapshot = !!saved;
+  const carried = saved
+    ? {
+        question: saved.question,
+        sources: saved.sources.map((s) => ({ ...s, paperId: s.paper.id })),
+      }
+    : state.reportSelection;
   delete state.reportSelection;
-  const cards = papers
+  const cards = (saved ? saved.sources.map((s) => s.paper) : papers)
     .map((paper) => {
       const from = carried?.sources.find((s) => s.paperId === paper.id);
       return { paper, from, choices: choicesFor(paper, from) };
@@ -181,7 +191,30 @@ export function report({
     feedback,
   );
   body.append(toolbar, layout);
+  if (saved)
+    toolbar.prepend(
+      row(
+        make("b", t("项目原文快照", "Saved project excerpts")),
+        make(
+          "span",
+          t(
+            "更换问题、证据或重新分析后，编辑会创建新项目。",
+            "Changing the question, evidence or analysis starts a separate project on edit.",
+          ),
+          "help",
+        ),
+        button(
+          t("从文献库新建", "New from library"),
+          () => navigate("report"),
+          "text-action",
+          "project-fresh",
+        ),
+      ),
+    );
   let plan;
+  let priorQuestion,
+    priorChoices,
+    unmatched = [];
   let selected = [],
     done = {},
     kind = "",
@@ -227,12 +260,18 @@ export function report({
       ? t("本机规则分析", "Local rule analysis")
       : kind === "manual"
         ? t("手动模型分析", "Manual AI analysis")
-        : provider;
+        : saved
+          ? t("模型分析 · 已存档", "Saved AI analysis")
+          : provider;
   function abort() {
     controller?.abort();
     controller = null;
   }
   function clearReport() {
+    if (plan) {
+      bindProject();
+      saved = null;
+    }
     plan?.destroy();
     plan = null;
     done = {};
@@ -243,6 +282,14 @@ export function report({
     for (const s of selected) s.card.quote.textContent = s.text;
   }
   function reset() {
+    if (plan && !plan.canReset()) {
+      topic.value = priorQuestion;
+      cards.forEach((c, i) => {
+        c.input.checked = priorChoices[i].checked;
+        c.chooser.value = priorChoices[i].value;
+      });
+      return;
+    }
     abort();
     clearReport();
     selected = [];
@@ -260,6 +307,15 @@ export function report({
     for (const c of cards)
       c.input.disabled = !c.input.checked && selected.length >= 5;
     count.textContent = selected.length + " / 5";
+    priorQuestion = topic.value;
+    priorChoices = cards.map((c) => ({
+      checked: c.input.checked,
+      value: c.chooser.value,
+    }));
+    unmatched =
+      fromSnapshot && !demo
+        ? changedSources(projectSources(selected), papers)
+        : [];
     manual.open = false;
     draw();
   }
@@ -420,7 +476,9 @@ export function report({
       demo,
       sources: selected,
       done,
-      method: method(),
+      method: [method(), evidenceWarning(unmatched)]
+        .filter(Boolean)
+        .join(" · "),
       checks,
     };
     download(
@@ -449,6 +507,12 @@ export function report({
       plan ??= feasibilityView({
         body,
         demo,
+        unmatched,
+        saved,
+        bindProject,
+        navigate,
+        kind,
+        checklist: checks,
         done,
         selected,
         question: topic.value.trim(),
@@ -523,6 +587,8 @@ export function report({
       return;
     }
     right.append(make("p", scopeNote(), "scope-note"));
+    if (unmatched.length)
+      right.append(make("p", evidenceWarning(unmatched), "project-caution"));
     const block = sections(done, selected)[active];
     for (const r of block.rows) {
       const entry = make("article", undefined, "report-item");
@@ -573,6 +639,7 @@ export function report({
       tick.onchange = () => {
         task.checked = tick.checked;
         updateCount();
+        plan?.saveChecks();
       };
       const label = make("label");
       label.append(tick, document.createTextNode(task.label));
@@ -604,12 +671,20 @@ export function report({
   topic.oninput = reset;
   manual.ontoggle = manualStep;
   reset();
-  if (ready()) generateLocal();
+  if (saved) {
+    done = saved.done;
+    kind = saved.kind;
+    checks.forEach((c, i) => (c.checked = saved.edits.reader[i]));
+    draw();
+  } else if (ready()) generateLocal();
   const params = new URLSearchParams(location.search);
-  if (demo && (params.get("plan") === "1" || params.get("write") === "1")) {
+  if (
+    saved ||
+    (demo && (params.get("plan") === "1" || params.get("write") === "1"))
+  ) {
     requestAnimationFrame(() => {
       if (!signal.aborted) {
-        if (params.get("write") === "1") plan?.write();
+        if (saved || params.get("write") === "1") plan?.write();
         else plan?.open();
       }
     });

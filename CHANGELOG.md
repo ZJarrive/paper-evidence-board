@@ -1,5 +1,13 @@
 # 更新记录 / Changelog
 
+## v0.8.0
+
+- 在[计划与写作](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1)中编辑 G1，首次修改自动保存到当前浏览器。到[科研项目](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=projects)继续写作。每份完整报告保留原文和题录、读者核对标记，以及各方案的草稿、四阶段进度和可行性核对说明。
+- 支持保存和恢复最近 5 个版本。恢复前会先保存当前进度。修改问题或更换摘录后可另建报告，原项目仍可打开。文献库有变化时请按提示回查原文。
+- 项目与文献库分别备份。每个项目导出一份 JSON，在对应的样例库或个人库导入为副本。文件含摘录、草稿、核对说明和版本，请妥善保管。保存和恢复不会调用模型。
+- [Edit a study plan](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1) and resume it from [Projects](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=projects). The first edit starts browser autosave. Track four phases per proposal, save up to five versions and restore all drafts and checks without additional model calls. Back up each project separately from the library. Imports create independent copies.
+- Extract the prebuilt ZIP and run `node server.js` with Node.js 24. See the [English guide](https://github.com/ZJarrive/paper-evidence-board/tree/v0.8.0#english).
+
 ## v0.7.0
 
 - [试写研究计划](https://zjarrive.github.io/paper-evidence-board/?demo=1&view=report&write=1)。从阅读报告选择方案，生成 4–52 周的四阶段进度，编辑样本与授权、对照条件、主要指标、分析方法、引言和方法。每个方案单独保留本页草稿。

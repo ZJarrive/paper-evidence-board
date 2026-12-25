@@ -64,6 +64,7 @@ function preview(doc, jump) {
 export function writingView({
   body,
   draft,
+  project,
   demo,
   download,
   jump,
@@ -135,6 +136,7 @@ export function writingView({
           advice.show();
         }
         refresh();
+        project.change();
       };
       area.append(caption);
     }
@@ -144,8 +146,8 @@ export function writingView({
   general.classList.add("write-general");
   const instructions = help(
     t(
-      "可调整为 4–52 周。切换方案时保留本页编辑。刷新、离开报告或更换问题、摘录和语言前请先导出。",
-      "Choose 4–52 weeks. Switch proposals without losing edits. Export before reloading, leaving this report or changing the question, excerpts or language.",
+      "可调整为 4–52 周。每个方案单独记录进度。项目备份含摘录与核对说明，请妥善保管。",
+      "Choose 4–52 weeks. Progress is per proposal. Keep backups private. They include passages and checklist notes.",
     ),
   );
   const setup = panel(header, general, timing, instructions);
@@ -183,19 +185,21 @@ export function writingView({
       ),
     ),
   );
-  box.append(setup, bar, advice.element, grid);
+  box.append(project.element, setup, bar, advice.element, grid);
   body.append(box);
   let doc;
   function apply(key, value) {
     applied[key] = { before: controls[key].value, wasAssisted: !!applied[key] };
     controls[key].value = values[key] = value;
     refresh();
+    project.change();
   }
   function undo(key) {
     controls[key].value = values[key] = applied[key].before;
     if (applied[key].wasAssisted) applied[key] = { edited: true };
     else delete applied[key];
     refresh();
+    project.change();
   }
   function refresh() {
     if (signal.aborted) return;
@@ -203,29 +207,40 @@ export function writingView({
     statusLine.textContent = "";
     try {
       const phases = schedule(values.weeks);
-      for (const phase of phases) {
+      for (const [index, phase] of phases.entries()) {
         const tile = make("div", undefined, "write-phase");
+        const label = make("label");
+        const tick = make("input", undefined, "phase-done");
+        tick.type = "checkbox";
+        tick.checked = draft.phases[index];
+        tick.setAttribute(
+          "aria-label",
+          phase.title + t("已完成", " completed"),
+        );
+        tick.onchange = () => {
+          draft.phases[index] = tick.checked;
+          updatePhase();
+          project.change();
+          if (doc) updatePreview();
+        };
+        const text = make("span");
+        function updatePhase() {
+          tile.dataset.complete = String(tick.checked);
+          text.textContent = tick.checked
+            ? t("已完成", "Complete")
+            : t("标记完成", "Mark complete");
+        }
+        updatePhase();
+        label.append(tick, text);
         tile.append(
           make("span", phase.period),
           make("b", phase.title),
           help(phase.task),
+          label,
         );
         timing.append(tile);
       }
-      doc = manuscript(input, checks, values, demo);
-      const assisted = Object.keys(applied);
-      if (assisted.length) {
-        doc.notice +=
-          " " +
-          t(
-            "以下字段使用过模型建议，需核对其推断。",
-            "Verify the model-assisted fields. ",
-          ) +
-          assisted.map(labelFor).join(t("、", ", "));
-      }
-      label.textContent = doc.status;
-      label.hidden = false;
-      display.replaceChildren(preview(doc, jump));
+      updatePreview();
     } catch (e) {
       doc = null;
       display.replaceChildren();
@@ -247,6 +262,22 @@ export function writingView({
               );
     }
     md.disabled = tex.disabled = !doc;
+  }
+  function updatePreview() {
+    doc = manuscript(input, checks, values, demo, draft.phases);
+    const assisted = Object.keys(applied);
+    if (assisted.length) {
+      doc.notice +=
+        " " +
+        t(
+          "以下字段使用过模型建议，需核对其推断。",
+          "Verify the model-assisted fields. ",
+        ) +
+        assisted.map(labelFor).join(t("、", ", "));
+    }
+    label.textContent = doc.status;
+    label.hidden = false;
+    display.replaceChildren(preview(doc, jump));
   }
   function save(format) {
     if (!doc) return;

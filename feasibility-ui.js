@@ -5,10 +5,11 @@ import { assess, feasibilityMarkdown } from "./feasibility.js";
 import { planRequest, checkPlan } from "./feasibility-protocol.js";
 import { post } from "./assistant.js";
 import { writingView } from "./writing.js";
+import { projectEditor } from "./project-editor.js";
 
 const help = (s) => make("p", s, "help");
 
-// Keep separate notes for each idea only as long as its source report exists.
+// Each proposal has its own checklist, phase progress and draft.
 export function feasibilityView({
   body,
   demo,
@@ -17,8 +18,14 @@ export function feasibilityView({
   question,
   download,
   jump,
+  unmatched,
+  saved,
+  bindProject,
+  navigate,
+  kind,
+  checklist,
 }) {
-  const drafts = done.design.ideas.map((idea) => {
+  const drafts = done.design.ideas.map((idea, index) => {
     const gap = done.audit.gaps[idea.gap - 1];
     const sources = gap.ids.map((id) => {
       const { locator, text, paper } = selected.find((s) => s.id === id);
@@ -30,7 +37,22 @@ export function feasibilityView({
         quote: done.extract.findings.find((f) => f.id === id).quote,
       };
     });
-    return { input: { question, idea, gap, sources }, checks: {} };
+    const prior = saved?.edits.drafts[index];
+    return {
+      input: {
+        question,
+        idea,
+        gap,
+        sources,
+        unmatched: gap.ids.filter((id) => unmatched.includes(id)),
+      },
+      checks: structuredClone(prior?.checks || {}),
+      values: prior?.values ? { ...prior.values } : null,
+      phases: prior ? [...prior.phases] : Array(4).fill(false),
+      applied: Object.fromEntries(
+        (prior?.assisted || []).map((key) => [key, { edited: true }]),
+      ),
+    };
   });
   const picker = select(
     t("待核对的方案", "Proposal to review"),
@@ -40,6 +62,22 @@ export function feasibilityView({
       "G" + idea.gap + " · " + idea.change,
     ]),
   );
+  if (saved) picker.value = String(saved.edits.current);
+  const project = projectEditor({
+    saved,
+    demo,
+    question,
+    selected,
+    done,
+    kind,
+    checklist,
+    drafts,
+    picker,
+    unmatched,
+    download,
+    bindProject,
+    navigate,
+  });
   const headline = make("h2", t("选题可行性", "Feasibility review"));
   const top = row(
     headline,
@@ -52,7 +90,7 @@ export function feasibilityView({
     ),
   );
   const content = make("div", undefined, "plan-content");
-  const box = panel(top, content);
+  const box = panel(top, project.element, content);
   box.id = "plan";
   box.hidden = true;
   body.append(box);
@@ -85,6 +123,7 @@ export function feasibilityView({
     writing = writingView({
       body,
       draft,
+      project,
       demo,
       download,
       jump,
@@ -94,6 +133,7 @@ export function feasibilityView({
       choose(value) {
         picker.value = value;
         render();
+        project.switchDraft();
         writing.focus();
       },
       back: open,
@@ -107,6 +147,7 @@ export function feasibilityView({
     writing.focus();
   }
   function destroy() {
+    project.destroy();
     controller?.abort();
     box.remove();
   }
@@ -180,6 +221,7 @@ export function feasibilityView({
         draft.review = null;
         stopReview();
         refresh();
+        project.change();
       };
       grid.append(card);
     }
@@ -386,6 +428,21 @@ export function feasibilityView({
     refresh();
     if (editing) attachWriting();
   }
-  picker.onchange = render;
-  return { open, write, configure, destroy };
+  picker.onchange = () => {
+    render();
+    project.switchDraft();
+  };
+  function saveChecks() {
+    box.hidden = false;
+    if (!controller) render();
+    project.change();
+  }
+  return {
+    open,
+    write,
+    configure,
+    destroy,
+    saveChecks,
+    canReset: project.canReset,
+  };
 }
